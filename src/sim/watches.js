@@ -1,0 +1,59 @@
+// Tirs et pouvoirs des 12 montres.
+const TAU = Math.PI * 2;
+const FORMS = ['ball', 'tesla', 'comet'];
+
+export function fireWatch(s, slot, a, act) {
+  const p = s.p, L = slot.lvl, w = slot.id; slot.n++;
+  const ox = p.x + Math.cos(a) * 0.9, oy = p.y + Math.sin(a) * 0.9;
+  const fan = (n, sp, f) => { for (let i = 0; i < n; i++) f(a + (i - (n - 1) / 2) * sp, i); };
+  s.emit('fire', { w, x: ox, y: oy, a, act });
+  switch (w) {
+    case 'emeraude': fan(L >= 4 ? 3 : L >= 2 ? 2 : 1, 0.13, b => s.shot('needle', ox, oy, b + s.r(-0.03, 0.03), 34, { dmg: 11 + 2 * (L - 1), life: 0.62, r: 0.35, pierce: L >= 3 ? 1 : 0, w })); return L >= 5 ? 0.2 : 0.27;
+    case 'tourbillon': fan(L >= 5 ? 3 : L >= 3 ? 2 : 1, 0.35, b => s.shot('disc', ox, oy, b, 21, { dmg: (15 + 2 * L) * (L >= 4 ? 1.4 : 1), life: 1.5, r: L >= 4 ? 0.85 : 0.6, bounce: 3 + (L >= 2 ? 2 : 0) + (L >= 5 ? 3 : 0), w })); return 0.72;
+    case 'detonante': fan(L >= 3 ? 2 : 1, 0.28, b => s.shot('limpet', ox, oy, b, 26, { dmg: (47 + 9 * L) * (L >= 4 ? 1.5 : 1), life: 0.8, r: 0.4, boom: L >= 2 ? 3.4 : 2.6, mini: L >= 5, w })); return 0.92;
+    case 'detective': {
+      const n = L >= 5 ? 3 : L >= 3 ? 2 : 1; slot.open = 0.45;
+      s.near(p.x, p.y, 20).sort((q, r) => (r.hp + (r.sleep > 0 ? -1e6 : 0)) - (q.hp + (q.sleep > 0 ? -1e6 : 0))).slice(0, n).forEach(e => dart(s, e, (46 + 7 * L) * (L >= 2 ? 1.4 : 1)));
+      return 1.2;
+    }
+    case 'retrograde': { const o = { dmg: (21 + 4 * L) * (L >= 4 ? 1.6 : 1), life: 0.62, r: 0.8, rmax: (L >= 2 ? 3 : 2.1) * s.area, pierce: 99, push: L >= 3 ? 30 : 17, w }; s.shot('wave', ox, oy, a, 22, { ...o }); if (L >= 5) s.shot('wave', ox, oy, a + Math.PI, 22, { ...o }); return 0.8; }
+    case 'jouvence': s.shot('orb', ox, oy, a, 20, { dmg: (17 + 4 * L) * (L >= 4 ? 1.5 : 1), life: 0.75, r: 0.45, boom: L >= 2 ? 2.6 : 1.9, w }); return 0.52;
+    case 'patine': s.shot('puff', ox, oy, a + s.r(-1, 1) * (L >= 5 ? 0.6 : 0.28), 13, { dmg: 2.6 + 0.6 * L, life: L >= 2 ? 0.75 : 0.55, r: L >= 5 ? 1.2 : 0.85, pierce: 99, w }); return 0.085;
+    case 'medaillee': s.shot('medal', ox, oy, a, 23, { dmg: (13 + 2 * L) * (L >= 4 ? 1.4 : 1), life: 0.42, r: 0.5, pierce: 1, push: 4, w, plant: slot.n % 4 === 0 }); return 0.44;
+    case 'solaire': { const d = (3.1 + 0.6 * L) * (L >= 4 ? 1.5 : 1), len = L >= 2 ? 19 : 14, wd = L >= 3 ? 1.1 : 0.55; if (L >= 5) { s.beam(p.x, p.y, a - 0.14, len, wd, d, w, '#ffdf80', 0.09); s.beam(p.x, p.y, a + 0.14, len, wd, d, w, '#ffdf80', 0.09); } else s.beam(p.x, p.y, a, len, wd, d, w, '#ffdf80', 0.09); return 0.07; }
+    case 'abyssale': fan(L >= 4 ? 2 : 1, 0.6, b => s.shot('bubble', ox, oy, b, 13, { dmg: (24 + 5 * L) * (L >= 3 ? 1.4 : 1), life: 1.5, r: (L >= 2 ? 1.35 : 1) * s.area, pierce: 99, pop: L >= 5, w })); return 0.95;
+    case 'agent': {
+      const n = L >= 5 ? 4 : L >= 3 ? 2 : 1, seen = [];
+      for (let i = 0; i < n; i++) { const e = s.nearest(p.x, p.y, L >= 2 ? 15 : 11.5, q => !seen.includes(q)); if (!e) break; seen.push(e); e.mark = 1.2; s.line(p.x, p.y, e.x, e.y, 0.16, '#b9a4ff', 0.1); s.hurt(e, (3.2 + 0.6 * L) * (L >= 4 ? 1.5 : 1), { w, dot: e.sleep > 0 ? 0 : 1 }); }
+      return 0.075;
+    }
+    case 'metamorphe': fan(L >= 4 ? 2 : 1, 0.16, b => s.shot('plasma', ox, oy, b + s.r(-0.06, 0.06), 29, { dmg: (13 + 2 * L) * (L >= 2 ? 1.4 : 1), life: 0.7, r: 0.45, pierce: 1, w })); return 0.33;
+  }
+  return 1;
+}
+
+function dart(s, e, dmg) {
+  const p = s.p;
+  s.line(p.x, p.y, e.x, e.y, 0.14, '#cfe2ff', 0.22); s.emit('dart', { x: e.x, y: e.y });
+  const slept = e.sleep > 0;
+  s.hurt(e, dmg, { w: 'detective', push: 5, pa: Math.atan2(e.y - p.y, e.x - p.x) });
+  if (!e.dead && !slept) s.putSleep(e, 2.6);
+}
+
+export function fireSpecial(s, slot, a) {
+  const p = s.p, L = slot.lvl, k = 1 + (L - 1) * 0.22, A = s.area;
+  switch (slot.id) {
+    case 'emeraude': s.emit('nova', { x: p.x, y: p.y, r: 11 * A, c: '#7dffc0' }); for (const e of s.near(p.x, p.y, 11 * A)) { s.hurt(e, 16 * k, { w: slot.id }); s.freeze(e, 3 + L * 0.2); } break;
+    case 'tourbillon': for (let i = 0; i < 12; i++) s.shot('disc', p.x, p.y, 0, 0, { dmg: 19 * k, life: 9, r: 0.75, bounce: 5, w: slot.id, orbit: { a: i / 12 * TAU, d: 0.5, t: 2.6 } }); break;
+    case 'detonante': s.near(p.x, p.y, 16).sort((q, r) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 - (r.x - p.x) ** 2 - (r.y - p.y) ** 2).slice(0, 10).forEach((e, i) => { s.line(p.x, p.y, e.x, e.y, 0.12, '#ff8a5c', 0.25); e.bombs.push({ t: 0.7 + i * 0.09, n: 9, dmg: 60 * k, r: 3.6 }); e.bombs.sort((x, y) => x.t - y.t); s.emit('stick', { x: e.x, y: e.y }); }); break;
+    case 'detective': slot.open = 0.9; s.near(p.x, p.y, 20).sort((q, r) => r.hp - q.hp).slice(0, 8).forEach(e => dart(s, e, 85 * k)); break;
+    case 'retrograde': s.emit('nova', { x: p.x, y: p.y, r: 16 * A, c: '#8af0ff', inv: 1 }); for (const e of s.near(p.x, p.y, 16 * A)) { if (e.boss) s.hurt(e, 130 * k, { w: slot.id }); else { e.rew = 1.6; e.st = 0; e.t = 0.8; e.z = 0; } } for (const b of s.ebul) { b.vx *= -1.5; b.vy *= -1.5; b.mine = true; b.life = 4; } break;
+    case 'jouvence': s.emit('nova', { x: p.x, y: p.y, r: 9.5 * A, c: '#ffb0de' }); for (const e of s.near(p.x, p.y, 9.5 * A)) { s.hurt(e, 15 * k, { w: slot.id }); if (!e.dead) s.shrink(e, 8 + L); if (e.boss) s.hurt(e, 90 * k, { w: slot.id }); } break;
+    case 'patine': s.emit('nova', { x: p.x, y: p.y, r: 22 * A, c: '#5fe0b0' }); for (const e of s.near(p.x, p.y, 22 * A)) { s.rust(e, 5); s.hurt(e, 28 * k, { w: slot.id }); } break;
+    case 'medaillee': for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; s.addTurret(p.x + Math.cos(b) * 3.4, p.y + Math.sin(b) * 3.4, true); } break;
+    case 'solaire': s.zones.push({ k: 'sun', x: p.x, y: p.y, r: 1, a, t: 0, life: 3.2, tick: 0, spin: 3.6, dmg: 7.5 * k }); break;
+    case 'abyssale': { const t = s.nearest(p.x, p.y, 14), d = t ? Math.min(9, Math.hypot(t.x - p.x, t.y - p.y)) : 6; s.zones.push({ k: 'well', x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, r: 7.5 * A, t: 0, life: 3.4, tick: 0, dmg: 6.5 * k }); break; }
+    case 'agent': s.zones.push({ k: 'decoy', x: p.x + Math.cos(a) * 3, y: p.y + Math.sin(a) * 3, r: 1, t: 0, life: 4.6, a, dmg: 105 * k }); p.inv = Math.max(p.inv, 0.6); break;
+    case 'metamorphe': { const f = FORMS[p.formN++ % 3], t = 6 + (L >= 3 ? 2 : 0) + (L >= 5 ? 2 : 0); p.form = { k: f, t, max: t, tick: 0, pow: k * (L >= 5 ? 1.6 : 1) }; s.emit('form', { k: f, x: p.x, y: p.y }); break; }
+  }
+}

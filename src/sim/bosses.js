@@ -1,0 +1,60 @@
+// Les quatre boss. Chacun enchaîne des motifs lisibles, toujours annoncés au sol.
+import { ARENA_R } from './data.js';
+const TAU = Math.PI * 2;
+const ring = (s, e, n, sp, off = 0) => { for (let i = 0; i < n; i++) s.bullet(e.x, e.y, off + i / n * TAU, sp, e.dmg * 0.65); s.emit('shoot', { x: e.x, y: e.y, big: 1 }); };
+const turn = (a, b, k) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * k; };
+
+export function bossAI(s, e, dt, dx, dy, d, ang) {
+  e.t -= dt; e.tt = (e.tt || 0) - dt; const rage = e.hp < e.max * 0.5; e.rage = rage;
+  if (rage && !e.raged) { e.raged = true; s.emit('rage', { x: e.x, y: e.y }); if (e.type === 'b12') s.haz.length = 0; e.init = false; }
+  AI[e.type](s, e, dt, dx, dy, d, ang, rage);
+}
+const AI = {
+  // roule, charge, rebondit sur la lunette
+  b3(s, e, dt, dx, dy, d, ang, rage) {
+    if (e.st === 0) { e.a = turn(e.a, ang, Math.min(1, dt * 4)); e.x += Math.cos(e.a) * e.spd * dt; e.y += Math.sin(e.a) * e.spd * dt; e.ph += dt * 1.6; if (e.t <= 0) { e.st = 1; e.t = 0.85; e.n = rage ? 5 : 3; s.emit('charge', { big: 1, x: e.x, y: e.y }); } }
+    else if (e.st === 1) { e.ph += dt * 9; if (e.t > 0.25) e.a = turn(e.a, ang, Math.min(1, dt * 9)); if (e.t <= 0) { e.st = 2; e.t = 3; } }
+    else if (e.st === 2) {
+      e.ph += dt * 9; const v = rage ? 27 : 23; e.x += Math.cos(e.a) * v * dt; e.y += Math.sin(e.a) * v * dt;
+      if (Math.hypot(e.x, e.y) > ARENA_R - e.r - 0.1) { const l = (ARENA_R - e.r - 0.3) / Math.hypot(e.x, e.y); e.x *= l; e.y *= l; s.emit('impact', { x: e.x, y: e.y }); ring(s, e, rage ? 14 : 9, 8, s.r(1)); e.a = Math.atan2(s.p.y - e.y, s.p.x - e.x); if (--e.n <= 0) { e.st = 3; e.t = 1.7; } else { e.st = 1; e.t = rage ? 0.42 : 0.55; } }
+    } else { e.ph += dt * 0.6; if (e.t <= 0) { for (let i = 0; i < (rage ? 6 : 4); i++) s.spawn('gear', e.x + s.r(-4, 4), e.y + s.r(-4, 4)); e.st = 0; e.t = 2; } }
+  },
+  // balancier : secteurs au sol, saut, spirale
+  b6(s, e, dt, dx, dy, d, ang, rage) {
+    e.ph += dt * 2.2;
+    if (e.st === 0) { e.a = ang; if (d > 5) { e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt; } if (e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 3; e.st = e.k + 1; e.t = 0; e.n = 0; } }
+    else if (e.st === 1) { // trois coups
+      if (e.t <= 0) { if (e.n >= (rage ? 5 : 3)) { e.st = 0; e.t = 1.3; return; } const w = rage ? 0.62 : 0.8; s.haz.push({ k: 'sector', x: e.x, y: e.y, a: ang + (e.n % 2 ? 0.35 : -0.35), ha: 0.95, r: 14, t: 0, warn: w, life: 1, dmg: e.dmg }); e.a = ang; e.n++; e.t = w + 0.12; }
+    } else if (e.st === 2) { // spirale
+      if (e.n === 0) { e.n = 1; e.tm = 3.4; } e.tm -= dt; if (e.tt <= 0) { e.tt = rage ? 0.09 : 0.13; e.sp = (e.sp || 0) + 0.37; for (let i = 0; i < 3; i++) s.bullet(e.x, e.y, e.sp + i / 3 * TAU, 8, e.dmg * 0.6); s.emit('shoot', { x: e.x, y: e.y }); } if (e.tm <= 0) { e.st = 0; e.t = 1.2; }
+    } else if (e.st === 3) { // saut
+      if (e.n === 0) { e.n = 1; e.jn = (e.jn || 0) + 1; e.t = 0.95; const l = Math.hypot(s.p.x, s.p.y), m = l > 25 ? 25 / l : 1; e.tx = s.p.x * m; e.ty = s.p.y * m; e.sx = e.x; e.sy = e.y; s.haz.push({ k: 'blast', x: e.tx, y: e.ty, r: 5.4, t: 0, warn: 0.95, life: 1, dmg: e.dmg }); }
+      const k = 1 - Math.max(0, e.t) / 0.95; e.x = e.sx + (e.tx - e.sx) * k; e.y = e.sy + (e.ty - e.sy) * k; e.z = Math.sin(k * Math.PI) * 6;
+      if (e.t <= 0) { e.z = 0; ring(s, e, rage ? 18 : 12, 7.5); if (rage && e.jn % 3) e.n = 0; else { e.jn = 0; e.st = 0; e.t = 1.4; } }
+    }
+  },
+  // cristal : téléportation, croix laser, tapis d'impacts
+  b9(s, e, dt, dx, dy, d, ang, rage) {
+    e.ph += dt * (e.st === 2 ? 4 : 1.2); e.a = ang;
+    if (e.st === 0 && e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 3; e.st = 1; e.t = 0.5; const b = s.r(TAU), q = s.r(5, 17); s.emit('blink', { x: e.x, y: e.y }); e.x = Math.cos(b) * q; e.y = Math.sin(b) * q; e.trail.length = 0; s.emit('blink', { x: e.x, y: e.y }); if (Math.hypot(s.p.x - e.x, s.p.y - e.y) < 6) { e.x = -s.p.x * 0.5; e.y = -s.p.y * 0.5 - 7; } }
+    else if (e.st === 1 && e.t <= 0) {
+      if (e.k === 0) { const n = rage ? 6 : 4, sp = (s.r() < 0.5 ? -1 : 1) * (rage ? 0.62 : 0.55), o = ang + Math.PI / n; for (let i = 0; i < n; i++) s.haz.push({ k: 'beam', src: e, x: e.x, y: e.y, a: o + i / n * TAU, len: 60, w: 0.9, spin: sp, t: 0, warn: 1.1, life: 3.6, dmg: e.dmg }); e.st = 2; e.t = 4.9; }
+      else if (e.k === 1) { e.st = 3; e.t = 2.6; e.tt = 0; } else { e.st = 4; e.t = 2.8; e.tt = 0; }
+    } else if (e.st === 2 && e.t <= 0) { e.st = 0; e.t = 0.6; }
+    else if (e.st === 3) { if (e.tt <= 0) { e.tt = rage ? 0.36 : 0.5; for (let i = -2; i <= 2; i++) s.bullet(e.x, e.y, ang + i * 0.2, 11, e.dmg * 0.6); s.emit('shoot', { x: e.x, y: e.y }); } if (e.t <= 0) { e.st = 0; e.t = 0.6; } }
+    else if (e.st === 4) { if (e.tt <= 0) { e.tt = rage ? 0.17 : 0.25; const p = s.p, a = s.r(TAU), q = s.r(6); s.haz.push({ k: 'blast', x: p.x + p.vx * 0.5 + Math.cos(a) * q, y: p.y + p.vy * 0.5 + Math.sin(a) * q, r: 2.6, t: 0, warn: 0.85, life: 1, dmg: e.dmg }); } if (e.t <= 0) { e.st = 0; e.t = 0.8; } }
+  },
+  // le mouvement : deux aiguilles laser permanentes et le carillon
+  b12(s, e, dt, dx, dy, d, ang, rage) {
+    e.ph += dt * (rage ? 1.6 : 1); e.a += dt * 0.2;
+    if (!e.init) { e.init = true; e.st = 0; e.t = 2.5; const f = rage ? 1.35 : 1; s.haz.push({ k: 'beam', src: e, x: 0, y: 0, a: ang + 2, len: 29, w: 1, spin: 0.42 * f, t: 0, warn: 1.6, life: 1e9, dmg: e.dmg, hand: 1 }, { k: 'beam', src: e, x: 0, y: 0, a: ang - 2, len: 17, w: 1.7, spin: -0.22 * f, t: 0, warn: 1.6, life: 1e9, dmg: e.dmg, hand: 1 }); if (rage) s.haz.push({ k: 'beam', src: e, x: 0, y: 0, a: ang + Math.PI, len: 29, w: 0.6, spin: 0.42 * f, t: 0, warn: 1.6, life: 1e9, dmg: e.dmg, hand: 1 }); }
+    if (e.st === 0 && e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 4; e.st = 1; e.n = 0; e.t = 0; }
+    else if (e.st === 1 && e.t <= 0) {
+      if (e.k === 0) { ring(s, e, rage ? 24 : 18, 6.5, e.n * 0.13); e.t = 0.55; if (++e.n >= 4) end(2); }
+      else if (e.k === 1) { const o = e.n; for (let i = 0; i < 6; i++) { const b = (i * 2 + (o % 2)) / 12 * TAU, q = 9 + (o % 3) * 7; s.haz.push({ k: 'blast', x: Math.cos(b) * q, y: Math.sin(b) * q, r: 3.5, t: 0, warn: 1, life: 1, dmg: e.dmg }); } e.t = 0.5; if (++e.n >= (rage ? 8 : 6)) end(1.8); }
+      else if (e.k === 2) { for (let i = 0; i < 7; i++) { const b = i / 7 * TAU; s.spawn(['gear', 'pin', 'spring', 'alarm'][i % 4], Math.cos(b) * 15, Math.sin(b) * 15); } end(3.2); }
+      else { s.bullet(e.x, e.y, ang + s.r(-0.35, 0.35), 13, e.dmg * 0.6); s.bullet(e.x, e.y, ang + s.r(-0.7, 0.7), 9, e.dmg * 0.6); if (e.n % 3 === 0) s.emit('shoot', { x: e.x, y: e.y }); e.t = 0.09; if (++e.n >= 28) end(1.8); }
+    }
+    function end(t) { e.st = 0; e.t = t * (rage ? 0.7 : 1); }
+  },
+};
