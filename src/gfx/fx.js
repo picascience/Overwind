@@ -51,8 +51,8 @@ export class Decals {
   }
   begin() { this.i = 0; }
   put(type, x, y, r, c, al = 1, p1 = 1, p2 = 1, p3 = 1, rot = 0) { const i = this.i; if (i >= this.n) return; this.i++; const C = rgb(c); this.a.a0.setXYZW(i, x, y, r, rot); this.a.b0.setXYZW(i, type, p1, p2, p3); this.a.c0.setXYZW(i, C[0], C[1], C[2], al); }
-  ring(x, y, r, c, life = 0.5, w = 0.2, al = 1.6, r0 = 0) { this.tmp.push({ k: 1, x, y, r, c, life, t: 0, w, al, r0 }); }
-  halo(x, y, r, c, life = 0.4, al = 1.5) { this.tmp.push({ k: 4, x, y, r, c, life, t: 0, al }); }
+  ring(x, y, r, c, life = 0.5, w = 0.2, al = 1.6, r0 = 0) { this.tmp.push({ k: 1, x, y, r, c, life, t: 0, w, al: al * (this.dim ?? 1), r0 }); }
+  halo(x, y, r, c, life = 0.4, al = 1.5) { this.tmp.push({ k: 4, x, y, r, c, life, t: 0, al: al * (this.dim ?? 1) }); }
   end(dt, t) { this.u.uT.value = t; for (const d of this.tmp) { d.t += dt; const k = Math.min(1, d.t / d.life), e = 1 - (1 - k) ** 3; if (d.k === 1) this.put(1, d.x, d.y, d.r0 + (d.r - d.r0) * e + 0.01, d.c, d.al * (1 - k), d.w * (1 - k * 0.6)); else this.put(4, d.x, d.y, d.r, d.c, d.al * (1 - k) ** 2, 1); } this.tmp = this.tmp.filter(d => d.t < d.life); this.g.instanceCount = this.i; if (this.i) for (const k in this.a) this.a[k].needsUpdate = true; }
 }
 export class Numbers {

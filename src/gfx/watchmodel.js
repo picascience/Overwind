@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { TAU, at, box, cyl, lathe, flat, merge, gear, poly, superShape } from './geo.js';
 import { REAL } from './realwatches.js';
+import { buildReve } from './revemodel.js';
 
 const C = h => new THREE.Color(h);
 const metal = (c, r = 0.2, o = {}) => new THREE.MeshStandardMaterial({ color: C(c), metalness: 1, roughness: r, envMapIntensity: 1.25, ...o });
@@ -152,9 +153,13 @@ const SPEC = {
 
 Object.assign(SPEC, REAL({ C, metal, plast, lit, glow, canvas, text, ticks, radial, sunray, fluted, crown, disc, crystalMat, Y }));
 
+SPEC.reve = buildReve({ C, metal, plast, lit, glow, canvas, text, ticks, radial, sunray, fluted, crown, pusher, disc, lugs, caseProfile, bezelRing, hand, dauphine, Y });
+
 // ------------------------------------------------------------- bracelets
 function linkGeo(kind, w, i, n) {
   switch (kind) {
+    case 'stud': return [[box(w, 0.1, 0.262, 0.03, 1)], [-0.3, 0, 0.3].map(k => at(new THREE.ConeGeometry(0.05, 0.08, 6), k * w, 0.085, 0))];
+    case 'ingot': return [[at(box(w * 0.94, 0.15, 0.2, 0.05, 2), 0, 0, 0)], [at(box(w * 0.7, 0.02, 0.1, 0.008), 0, 0.078, 0), at(box(w * 0.6, 0.06, 0.08, 0.01), 0, -0.02, 0.13)]];
     case 'steel': return [[at(box(w * 0.29, 0.13, 0.235, 0.035, 2), -w * 0.35, 0, 0), at(box(w * 0.29, 0.13, 0.235, 0.035, 2), w * 0.35, 0, 0)], [at(box(w * 0.38, 0.145, 0.225, 0.045, 2), 0, 0, 0)]];
     case 'oyster': return [[-1, 1].map(s => at(box(w * 0.285, 0.13, 0.25, 0.028, 3), s * w * 0.352, 0, 0)), [at(box(w * 0.405, 0.15, 0.252, 0.05, 3), 0, 0.004, 0.128)]];
     case 'weave': return [[at(box(w * (i % 2 ? 1 : 1), 0.1, 0.268, 0.02, 1), 0, 0, 0)], i > n / 2 && i % 2 ? [at(cyl(0.028, 0.028, 0.012, 10), 0, 0.05, 0)] : []];
@@ -164,7 +169,7 @@ function linkGeo(kind, w, i, n) {
   }
 }
 
-export function buildWatch(id, { strap = 'loop', glass = true, hd = false } = {}) {
+export function buildWatch(id, { strap = 'loop', glass = true, hd = false, reve = null } = {}) {
   const g = new THREE.Group(); const bins = new Map();
   const b = {
     g, hd, bins, anim: [], add(m, ...geos) { if (!bins.has(m)) bins.set(m, []); bins.get(m).push(...geos); },
@@ -172,7 +177,7 @@ export function buildWatch(id, { strap = 'loop', glass = true, hd = false } = {}
     dial(map, m, r = 0.82, y = Y) { m.map = map; if (m.isMeshBasicMaterial) m.color.multiplyScalar(1.3); this.add(m, disc(r, y)); },
     hands(h, m, s, up = 0) {
       const mk = (q, y) => { if (!q) return null; const k = b.part(q[1], q[0]); k.position.y = y + up; if (q[2]) { const l = new THREE.Mesh(q[2], q[3]); k.add(l); } return k; }; const H = mk(h, Y + 0.035), Mi = mk(m, Y + 0.06), Se = mk(s, Y + 0.085); b.add(h[1], at(cyl(0.045, 0.05, 0.1, 20), 0, Y + 0.05 + up, 0));
-      b.anim.push((t, o) => { const d = o.now || 0; H.rotation.y = -((d / 43200) % 1) * TAU; Mi.rotation.y = -((d / 3600) % 1) * TAU; if (Se) Se.rotation.y = -((d / 60) % 1) * TAU; });
+      b.anim.push((t, o) => { const d = o.now || 0; H.rotation.y = -((d / 43200) % 1) * TAU; Mi.rotation.y = -((d / 3600) % 1) * TAU; if (Se) Se.rotation.y = -(((o.sec ?? d) / 60) % 1) * TAU; });
     },
     digits(col, z, size, f) { // afficheur 7 segments
       const on = glow(col, 2.4), off = new THREE.MeshBasicMaterial({ color: C(col).multiplyScalar(0.045) }); const SEG = [[0, -1, 1], [0.5, -0.5, 0], [0.5, 0.5, 0], [0, 1, 1], [-0.5, 0.5, 0], [-0.5, -0.5, 0], [0, 0, 1]]; const MAP = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f]; const segs = [];
@@ -181,7 +186,7 @@ export function buildWatch(id, { strap = 'loop', glass = true, hd = false } = {}
     },
     strap(kind, m1, m2) { this.st = [kind, m1, m2]; },
   };
-  SPEC[id](b);
+  SPEC[id](b, reve);
   let cm = crystalMat; if (b.crystal) { cm = crystalMat.clone(); cm.color.set(b.crystal); }
   if (glass && !b.noGlass && id !== 'metamorphe' && id !== 'solaire') { const r = b.cr || (b.sq ? 0.76 : 0.83); b.add(cm, lathe([[r, 0.2], ...[...Array(11)].map((_, i) => { const k = 0.97 * Math.cos(i / 10 * TAU / 4); return [r * Math.max(0, k), 0.26 - 0.035 * k * k]; })], 64)); }
   for (const [m, l] of bins) { const q = new THREE.Mesh(merge(l), m); q.castShadow = m !== cm; q.renderOrder = m === cm ? 5 : 0; q.receiveShadow = hd && m !== cm; g.add(q); }
@@ -197,7 +202,8 @@ export function buildWatch(id, { strap = 'loop', glass = true, hd = false } = {}
     for (const s of [0, 1]) for (let i = 0; i < 5; i++) { const w = W0 * (1 - i * 0.075); const [x1, x2] = linkGeo(kind, w, i, 5); const q = new THREE.Group(); const k = new THREE.Mesh(merge(x1), m1); k.castShadow = true; q.add(k); if (x2.length) q.add(new THREE.Mesh(merge(x2), m2)); g.add(q); rows[s].push(q); }
   }
   const o = { now: 0 };
-  return { id, group: g, rows, lid: b.lid, holo: b.holo, update(t, now, open) { o.now = now; o.open = open; for (const f of b.anim) f(t, o); } };
+  return { id, group: g, rows, lid: b.lid, holo: b.holo, update(t, now, open, sec, slow) { o.now = now; o.open = open; o.sec = sec; o.slow = slow; for (const f of b.anim) f(t, o); },
+    dispose() { g.removeFromParent(); g.traverse(q => { if (!q.isMesh) return; q.geometry.dispose(); if (q.material !== crystalMat) { q.material.map?.dispose(); q.material.emissiveMap?.dispose(); q.material.dispose(); } }); } };
 }
 // pose des bracelets courts : chaîne souple qui réagit à la vitesse
 export function poseStrap(w, bendF, bendS, t) {

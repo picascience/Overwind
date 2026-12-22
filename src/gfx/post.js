@@ -16,8 +16,8 @@ export class Post {
     this.up = mat(`varying vec2 v; uniform sampler2D t; uniform vec2 px; uniform float k; void main(){ vec3 c=vec3(0.); c+=texture2D(t,v+px*vec2(-2.,0.)).rgb+texture2D(t,v+px*vec2(2.,0.)).rgb+texture2D(t,v+px*vec2(0.,2.)).rgb+texture2D(t,v+px*vec2(0.,-2.)).rgb; c+=2.*(texture2D(t,v+px*vec2(-1.,1.)).rgb+texture2D(t,v+px).rgb+texture2D(t,v+px*vec2(1.,-1.)).rgb+texture2D(t,v+px*vec2(-1.,-1.)).rgb); gl_FragColor=vec4(c/12.*k,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } });
     this.up.blending = THREE.CustomBlending; this.up.blendSrc = THREE.OneFactor; this.up.blendDst = THREE.OneFactor; this.up.transparent = true;
     const shocks = [0, 1, 2, 3].map(() => new THREE.Vector4());
-    this.u = { t: { value: null }, b: { value: null }, time: { value: 0 }, asp: { value: 1 }, bloom: { value: 0.75 }, ab: { value: 0 }, stop: { value: 0 }, stopC: { value: new THREE.Vector3(0.5, 0.5, 0) }, tint: { value: new THREE.Color('#35e08a') }, rew: { value: 0 }, hurt: { value: 0 }, fade: { value: 0 }, expo: { value: 1 }, sh: { value: shocks } };
-    this.comp = mat(`varying vec2 v; uniform sampler2D t,b; uniform float time,asp,bloom,ab,stop,rew,hurt,fade,expo; uniform vec3 stopC,tint; uniform vec4 sh[4];
+    this.u = { t: { value: null }, b: { value: null }, time: { value: 0 }, asp: { value: 1 }, bloom: { value: 0.75 }, ab: { value: 0 }, stop: { value: 0 }, stopC: { value: new THREE.Vector3(0.5, 0.5, 0) }, tint: { value: new THREE.Color('#35e08a') }, rew: { value: 0 }, hurt: { value: 0 }, fade: { value: 0 }, expo: { value: 1 }, sh: { value: shocks }, fev: { value: 0 }, beat: { value: 0 }, fevC: { value: new THREE.Color('#ffd24a') } };
+    this.comp = mat(`varying vec2 v; uniform sampler2D t,b; uniform float time,asp,bloom,ab,stop,rew,hurt,fade,expo,fev,beat; uniform vec3 stopC,tint,fevC; uniform vec4 sh[4];
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){ vec2 u=v; vec2 A=vec2(asp,1.);
@@ -30,6 +30,7 @@ export class Post {
         if(rew>.001){ float g=dot(col,vec3(.3,.59,.11)); col=mix(col,g*vec3(.55,.95,1.25),rew*.75); col*=1.-.22*rew*step(.5,fract(v.y*160.+time*3.)); }
         col*=expo; col=aces(col*.92); col=pow(col,vec3(1./2.2));
         float vg=smoothstep(1.25,.25,length(c*vec2(mix(1.,asp,.55),1.)*1.25)); col*=mix(.38,1.,vg);
+        if(fev>.01){ float g=dot(col,vec3(.3,.59,.11)); col=mix(vec3(g),col,1.+.22*fev); vec2 q=abs(v-.5)*2.; float e=pow(max(q.x,q.y),7.)+pow(length(c*A)*1.15,5.)*.35; col+=pow(fevC,vec3(1./2.2))*e*fev*(.2+.3*beat); }
         col=mix(col,vec3(1.,.12,.08),hurt*(1.-vg)*.42);
         col+=(h(v*917.+fract(time))-.5)*.022; col*=1.-fade; gl_FragColor=vec4(col,1.); }`, this.u);
     this.si = 0;

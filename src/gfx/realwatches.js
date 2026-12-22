@@ -7,7 +7,7 @@ import { TAU, at, box, cyl, lathe, merge, gear, poly } from './geo.js';
 export const moonPhase = (d = new Date()) => (((d.getTime() / 86400000 - 10962.76) / 29.530588) % 1 + 1) % 1;
 
 // boîtier galbé : la carrure et les cornes ne font qu'une pièce
-function tonneau({ w = 1.03, end = 0.66, L = 1.2, h = 0.26, gap = 0.5, notch = 0.95, y = -0.2, drop = 0.42, bevel = 0.045 }) {
+export function tonneau({ w = 1.03, end = 0.66, L = 1.2, h = 0.26, gap = 0.5, notch = 0.95, y = -0.2, drop = 0.42, bevel = 0.045 }) {
   const side = [], N = 26; for (let i = 0; i <= N; i++) { const z = -L + 2 * L * i / N, k = Math.abs(z) / L; side.push([w - (w - end) * k ** 2.3, z]); }
   const pts = [...side, [gap, L], [gap, notch], [-gap, notch], [-gap, L], ...side.map(([x, z]) => [-x, -z]), [-gap, -L], [-gap, -notch], [gap, -notch], [gap, -L]];
   const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); const ho = new THREE.Path(); ho.absarc(0, 0, 0.93, 0, TAU, true); s.holes.push(ho); const g = new THREE.ExtrudeGeometry(s, { curveSegments: 48, depth: h, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, steps: 1 }); g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
@@ -89,7 +89,7 @@ export const REAL = ({ C, metal, plast, lit, glow, canvas, text, ticks, radial, 
       });
       const lh = lit('#fbf6e6', 0.28), thin = (len, tail = 0.05) => sword(len, 0.034, tail, 0.012, 0.01);
       const h1 = b.part(au, thin(0.17)), h2 = b.part(au, thin(0.14)), sd = b.part(plast('#e9e9f0', 0.5), merge([...Array(36)].map((_, i) => at(at(box(0.004, 0.004, i % 3 ? 0.02 : 0.034, 0.001), 0, 0, -0.17), 0, 0, 0, 0, i / 36 * TAU)))); h1.position.set(SUB[1][0], Y + 0.02, SUB[1][1]); h2.position.set(SUB[2][0], Y + 0.02, SUB[2][1]); sd.position.set(SUB[3][0], Y + 0.009, SUB[3][1]); b.add(plast('#ffffff', 0.4), at(poly([[-0.028, 0.02], [0.028, 0.02], [0, -0.03]], 0.004, 0.001), SUB[3][0], Y + 0.012, SUB[3][1]));
-      b.anim.push((t, o) => { const d = o.now || 0; h1.rotation.y = -((d / 3600) % 1) * TAU; h2.rotation.y = -((d / 43200) % 1) * TAU; sd.rotation.y = -((d / 60) % 1) * TAU; });
+      b.anim.push((t, o) => { const d = o.now || 0; h1.rotation.y = -((d / 3600) % 1) * TAU; h2.rotation.y = -((d / 43200) % 1) * TAU; sd.rotation.y = -(((o.sec ?? d) / 60) % 1) * TAU; });
       b.hands([sword(0.44, 0.1, 0.07, 0.03), au, inlay(0.44, 0.058, 0.2, 0.86), lh], [sword(0.63, 0.085, 0.08, 0.03), au, inlay(0.63, 0.046, 0.16, 0.88), lh], [merge([sword(0.7, 0.014, 0.04, 0.014, 0.008), sword(0, 0.028, 0.24, 0.028, 0.01)]), au2], 0.012);
       b.cr = 0.85; b.crystal = '#1d2850'; b.w = 1.04; b.strap('oyster', blk, blk2);
     },
@@ -108,7 +108,7 @@ export const REAL = ({ C, metal, plast, lit, glow, canvas, text, ticks, radial, 
       const F = ['01110100011000110001100011000101110', '00100011000010000100001000010001110', '01110100010000100110010001000011111', '01110100010000100110000011000101110', '00010001100101010010111110001000010', '11111100001111000001000011000101110', '01110100001000011110100011000101110', '11111000010001000100010000100001000', '01110100011000101110100011000101110', '01110100011000101111000010000101110'], BELL = ['0000100000', '0011111000', '0111111100', '0111111100', '0111111100', '1111111110', '0000100000'];
       const paint = (d, on) => { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 512); const dot = (i, j, v) => { x.fillStyle = v ? '#ffd6ff' : 'rgba(224,91,255,.05)'; x.beginPath(); x.arc(20 + i * 19.6, 34 + j * 18.6, v ? 7.2 : 4, 0, 7); x.fill(); }; const hh = Math.floor(d / 3600) % 24, mm = Math.floor(d / 60) % 60; for (let j = 0; j < 25; j++) for (let i = 0; i < 12; i++) { let v = 0; if (j < 7) v = on && BELL[j][i - 1] === '1'; else for (const [r, n] of [[8, hh], [17, mm]]) for (const [c, q] of [[0, Math.floor(n / 10)], [6, n % 10]]) if (j >= r && j < r + 7 && i >= c && i < c + 5) v = F[q][(j - r) * 5 + i - c] === '1'; if (j === 16 && (i === 4 || i === 6)) v = on; dot(i, j, v); } tx.needsUpdate = true; };
       const sg = new THREE.PlaneGeometry(0.72, 1.42, 6, 20).rotateX(-Math.PI / 2), sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) sp.setY(i, top(sp.getX(i) / 0.6, sp.getZ(i)) + 0.012); const sm = new THREE.MeshBasicMaterial({ map: tx, color: C(col).multiplyScalar(1.9), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); const scr = new THREE.Mesh(sg, sm); scr.renderOrder = 4; b.g.add(scr); let k0 = '';
-      b.anim.push((t, o) => { const d = o.now || 0, on = d % 1 < 0.55, k = Math.floor(d / 60) + '|' + on; if (k !== k0) { k0 = k; paint(d, on); } const buzz = (t % 4) < 0.5 ? 1 : 0; scr.position.x = buzz * Math.sin(t * 95) * 0.012; });
+      b.anim.push((t, o) => { const d = o.slow ?? o.now ?? 0, on = d % 1 < 0.55, k = Math.floor(d / 60) + '|' + on; if (k !== k0) { k0 = k; paint(d, on); } const buzz = (t % 4) < 0.5 ? 1 : 0; scr.position.x = buzz * Math.sin(t * 95) * 0.012; });
       b.noGlass = b.noEnd = true; b.w = 0.94; b.strap('weave', fab, edge);
     },
   };

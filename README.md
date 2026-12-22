@@ -35,10 +35,25 @@ L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies 
 
 Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 11 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
 
-Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. Des bonus apparaissent au sol, dont un qui te rend géant. 14 poinçons (défis) rapportent des rubis.
+Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. Des bonus apparaissent au sol, dont un qui te rend géant. 18 poinçons (défis) rapportent des rubis.
 
 ![La couronne géante](docs/jeu-2.jpg)
 ![La nuit phosphorescente](docs/jeu-3.jpg)
+
+## La montre de tes rêves
+
+Les boss et les mécanismes dorés lâchent des pièces : aiguilles, cadran, lunette, boîtier, bracelet, couronne. À l'**établi**, tu composes ta montre pièce par pièce, tu choisis son métal et son nom. Chaque pièce change la façon de jouer, et les pièces d'une même famille (Ciel, Feu, Mer, Foudre, Or) créent une harmonie. 30 pièces à trouver, 279 936 montres possibles.
+
+![L'établi](docs/etabli.jpg)
+
+## À plusieurs
+
+- **En ligne, de 2 à 4 joueurs** : crée un salon, envoie le lien ou le code de 5 lettres. Un joueur qui s'arrête peut être remonté par les autres.
+- **À deux sur le même PC** : ZQSD pour l'un, les flèches ou une manette pour l'autre.
+
+Le jeu en ligne passe directement d'un navigateur à l'autre (WebRTC). La mise en relation utilise le serveur public gratuit de [PeerJS](https://peerjs.com) : il reçoit le code du salon et les informations techniques de connexion, jamais ton nom ni ta progression. Si la liaison directe échoue, les données chiffrées peuvent passer par son relais. Comme dans toute connexion directe, les joueurs d'un salon peuvent techniquement voir l'adresse IP des autres : joue avec des gens que tu connais. Certains réseaux très fermés (entreprise, école, certaines 4G) peuvent bloquer la connexion.
+
+![À plusieurs](docs/multi.jpg)
 
 ## Commandes
 
@@ -52,7 +67,7 @@ Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites 
 | Changer de montre | 1 à 4 ou molette | Toucher la montre |
 | Pause | Échap | Bouton |
 
-La manette est aussi prise en charge.
+La manette est aussi prise en charge. À deux sur le même PC, le joueur 2 utilise les flèches, Entrée (esquive), Maj droite (pouvoir), Ctrl droite (OVERWIND) et 7 à 0 (changer de montre).
 
 ## Choix de contenu
 
@@ -61,6 +76,7 @@ Aucun être vivant n'est représenté : les ennemis sont des mécanismes, sans v
 ## Technique
 
 - three.js et JavaScript, sans moteur de jeu. Aucun fichier d'image ou de son : montres, décor et bruitages sont fabriqués par le code.
+- En ligne, l'hôte calcule la partie et envoie 16 photos compactes par seconde (`src/net`). Chez les invités, le mouvement est immédiat.
 - La simulation (`src/sim`) est séparée de l'affichage (`src/gfx`), ce qui permet de faire jouer des robots pour régler l'équilibrage.
 
 ```sh

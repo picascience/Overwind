@@ -107,7 +107,10 @@ export const EVO = {
   agent: { perk: 'complic', name: 'Réseau', desc: '7 cibles, et le laser saute de l’une à l’autre.' },
   metamorphe: { perk: 'echap', name: 'Forme ultime', desc: '3 tirs, et la transformation dure deux fois plus longtemps.' },
 };
+EVO.reve = { perk: 'lume', name: 'Le rêve accompli', desc: 'Un tir de plus, dégâts +30 %, et tes pièces brillent d’or.' };
 export const W = Object.fromEntries(WATCHES.map((w, i) => [w.id, { ...w, i }]));
+// la montre composée par le joueur : sa couleur et ses effets dépendent de ses pièces (voir reve.js)
+W.reve = { id: 'reve', i: 14, name: 'Montre de rêve', tag: 'Sur mesure', color: '#cfe0ee', cost: 0, special: 'Pouvoir de la lunette', scd: 12, desc: 'La montre que tu as composée, pièce par pièce.', sdesc: 'Dépend de la lunette que tu as montée.', lv: ['Dégâts +25 %', 'Un tir de plus', 'L’effet du cadran arrive deux fois plus souvent', 'Cadence +30 %'] };
 
 // ---------------------------------------------------------------- PIÈCES (bonus de partie)
 export const PERKS = [
@@ -198,6 +201,10 @@ export const MARKS = [
   { id: 'pile', name: 'Électricien', desc: 'Fais exploser 10 piles dans une partie', r: 20 },
   { id: 'intact', name: 'Sans une rayure', desc: 'Passe une heure entière sans être touché (dès la IV)', r: 30 },
   { id: 'cadeaux', name: 'Les trois du poignet', desc: "Porte l'Émeraude, l'Étoilée et la Vibrante ensemble", r: 40 },
+  { id: 'reve', name: 'Horloger de ses rêves', desc: 'Termine 6 heures avec une montre que tu as composée', r: 40 },
+  { id: 'harmonie', name: 'Montre parfaite', desc: 'Monte 6 pièces de la même famille', r: 80 },
+  { id: 'parfait', name: 'À la seconde près', desc: 'Réussis 10 esquives parfaites dans une partie', r: 30 },
+  { id: 'equipe', name: 'Bien engrenés', desc: 'Remonte un coéquipier arrêté', r: 30 },
   { id: 'combos', name: 'Tout s’emboîte', desc: 'Découvre tous les combos', r: 80 },
 ];
 
