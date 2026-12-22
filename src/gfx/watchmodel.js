@@ -1,9 +1,10 @@
-// Les 14 montres, entièrement construites par le code (aucun modèle, aucune image).
+// Les montres, entièrement construites par le code (aucun modèle, aucune image).
 // Repère : cadran vers +Y, 12 h vers -Z, boîtier de rayon 1.
 import * as THREE from 'three';
 import { TAU, at, box, cyl, lathe, flat, merge, gear, poly, superShape } from './geo.js';
 import { REAL } from './realwatches.js';
 import { buildReve } from './revemodel.js';
+import { NEW } from './newwatches.js';
 
 const C = h => new THREE.Color(h);
 const metal = (c, r = 0.2, o = {}) => new THREE.MeshStandardMaterial({ color: C(c), metalness: 1, roughness: r, envMapIntensity: 1.25, ...o });
@@ -153,6 +154,7 @@ const SPEC = {
 
 Object.assign(SPEC, REAL({ C, metal, plast, lit, glow, canvas, text, ticks, radial, sunray, fluted, crown, disc, crystalMat, Y }));
 
+Object.assign(SPEC, NEW({ C, metal, plast, lit, canvas, text, ticks, radial, sunray, crown, disc, lugs, caseProfile, bezelRing, hand, dauphine, Y }));
 SPEC.reve = buildReve({ C, metal, plast, lit, glow, canvas, text, ticks, radial, sunray, fluted, crown, pusher, disc, lugs, caseProfile, bezelRing, hand, dauphine, Y });
 
 // ------------------------------------------------------------- bracelets
@@ -192,7 +194,11 @@ export function buildWatch(id, { strap = 'loop', glass = true, hd = false, reve 
   for (const [m, l] of bins) { const q = new THREE.Mesh(merge(l), m); q.castShadow = m !== cm; q.renderOrder = m === cm ? 5 : 0; q.receiveShadow = hd && m !== cm; g.add(q); }
   const rows = [[], []]; const [kind, m1, m2] = b.st; const W0 = b.w || (id === 'metamorphe' ? 1.25 : 0.86);
   if (!b.noEnd) { const e = new THREE.Mesh(merge([1, -1].map(k => at(box(b.w ? b.w * 0.97 : 0.8, 0.17, 0.3, 0.06, 2), 0, -0.07, k * (b.w ? 1.02 : 0.98), k * 0.3))), m1); e.castShadow = true; g.add(e); }
-  if (strap === 'loop') {
+  if (b.chain) { // montre de poche : une chaîne à la place du bracelet
+    const link = i => at(new THREE.TorusGeometry(0.1, 0.028, 7, 18), 0, 0, 0, i % 2 ? Math.PI / 2 : 0, i % 2 ? 0 : Math.PI / 2, 0, 1, 1, 1);
+    if (strap === 'loop') { const cv = new THREE.CatmullRomCurve3([[0, 0, -1.6], [0.1, -0.12, -1.95], [0.75, -0.5, -2.0], [1.5, -0.85, -1.35], [1.75, -1.05, -0.2], [1.35, -1.2, 0.95], [0.35, -1.3, 1.55], [-0.8, -1.35, 1.45], [-1.5, -1.4, 0.7]].map(p => new THREE.Vector3(...p))), n = Math.round(cv.getLength() / 0.15), G = [], up = new THREE.Vector3(1, 0, 0); for (let i = 0; i < n; i++) { const q = new THREE.TorusGeometry(0.098, 0.028, 7, 18); q.scale(1.25, 0.85, 1); q.rotateX(i % 2 ? Math.PI / 2 : 0); q.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, cv.getTangentAt((i + 0.5) / n))); const p = cv.getPointAt((i + 0.5) / n); q.translate(p.x, p.y, p.z); G.push(q); } G.push(at(new THREE.TorusGeometry(0.19, 0.04, 8, 28), -1.6, -1.42, 0.52, 0.4, 0.9)); const q = new THREE.Mesh(merge(G), m1); q.castShadow = true; g.add(q); }
+    else for (let i = 0; i < 7; i++) { const q = new THREE.Mesh(merge([at(link(1), 0, 0, -0.02, 0, 0, 0, 1, 1, 1.3), at(link(0), 0, 0, 0.12, 0, 0, 0, 1, 1, 1.3)]), m1); const r = new THREE.Group(); q.castShadow = true; r.add(q); g.add(r); rows[0].push(r); }
+  } else if (strap === 'loop') {
     const a1 = [], a2 = [], N = 27; const ez = 1.42, ey = 1.36, cy = -1.3; const P = u => { const a = -Math.PI / 2 + u; return [Math.cos(a) * ez * 1, cy - Math.sin(a) * ey]; };
     // répartit les maillons à distance constante sur l'ellipse
     const s0 = 0.74, tot = TAU - s0 * 2, pts = []; for (let i = 0; i <= 600; i++) pts.push(P(s0 + tot * i / 600)); let len = 0; const cum = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(len); }
@@ -206,6 +212,6 @@ export function buildWatch(id, { strap = 'loop', glass = true, hd = false, reve 
     dispose() { g.removeFromParent(); g.traverse(q => { if (!q.isMesh) return; q.geometry.dispose(); if (q.material !== crystalMat) { q.material.map?.dispose(); q.material.emissiveMap?.dispose(); q.material.dispose(); } }); } };
 }
 // pose des bracelets courts : chaîne souple qui réagit à la vitesse
-export function poseStrap(w, bendF, bendS, t) {
-  for (const s of [0, 1]) { const dir = s ? 1 : -1; let z = dir * 1.12, y = -0.08, x = 0, p = 0.22, yaw = 0; w.rows[s].forEach((r, i) => { p += 0.17 + bendF * dir * 0.1 + Math.sin(t * 5 + i * 0.9 + s * 2) * 0.03; yaw += bendS * 0.1; r.position.set(x, y, z); r.rotation.set(dir * p, yaw * dir, 0, 'YXZ'); z += dir * Math.cos(p) * 0.262 * Math.cos(yaw); y -= Math.sin(p) * 0.262; x += Math.sin(yaw) * 0.262; }); }
+export function poseStrap(w, bendF, bendS, t) { const Z0 = w.id === 'gousset' ? 1.68 : 1.12;
+  for (const s of [0, 1]) { const dir = s ? 1 : -1; let z = dir * Z0, y = -0.08, x = 0, p = 0.22, yaw = 0; w.rows[s].forEach((r, i) => { p += 0.17 + bendF * dir * 0.1 + Math.sin(t * 5 + i * 0.9 + s * 2) * 0.03; yaw += bendS * 0.1; r.position.set(x, y, z); r.rotation.set(dir * p, yaw * dir, 0, 'YXZ'); z += dir * Math.cos(p) * 0.262 * Math.cos(yaw); y -= Math.sin(p) * 0.262; x += Math.sin(yaw) * 0.262; }); }
 }

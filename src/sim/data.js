@@ -89,6 +89,30 @@ export const WATCHES = [
     sdesc: 'Boule d’acier, bobine d’éclairs ou comète. La forme change à chaque fois.',
     lv: ['Plasma +40 %', 'Transformation +2 s', '2 tirs de plasma', 'Transformation +2 s, dégâts des formes +60 %'],
   },
+  {
+    id: 'chrono', name: 'La Chrono', tag: 'Accélère', color: '#eaff3a', cost: 0, special: 'Sprint final', scd: 13,
+    desc: 'La montre de sport en plastique. Tant que rien ne te touche, elle tire de plus en plus vite. Un coup reçu, et le chrono repart de zéro.',
+    sdesc: 'Pendant 5 secondes : chrono au maximum, tu cours à fond et le sol brûle derrière toi.',
+    lv: ['2 tirs à la fois', 'Accélère deux fois plus vite', 'Dégâts +40 %', 'Une onde part à chaque tour de 10 secondes'],
+  },
+  {
+    id: 'gousset', name: 'La Gousset', tag: 'Fauche', color: '#e8a56a', cost: 0, special: 'Grand moulinet', scd: 12,
+    desc: 'La montre de poche. Elle claque au bout de sa chaîne et fauche tout en arc de cercle.',
+    sdesc: 'Elle tournoie trois fois au bout d’une chaîne immense, attrape tout le monde, puis explose.',
+    lv: ['Chaîne plus longue', 'Dégâts +40 %', 'Un coup sur deux revient aussitôt', 'Elle explose en bout de course'],
+  },
+  {
+    id: 'connectee', name: 'La Connectée', tag: 'Notifie', color: '#ff3f7a', cost: 0, special: 'Mise à jour', scd: 13,
+    desc: 'Tout en écran. Ses notifications trouvent leur cible toutes seules. Toutes les 12 touches, un anneau se ferme et lâche une onde.',
+    sdesc: 'Tout le monde se bloque sur « mise à jour en cours », puis plante et explose.',
+    lv: ['2 notifications à la fois', 'L’anneau se ferme en 8 touches', 'Dégâts +40 %', 'Chaque notification touche 2 ennemis'],
+  },
+  {
+    id: 'envers', name: "L'Antihoraire", tag: 'Onde de choc', color: '#7f55ff', cost: 0, special: 'À contresens', scd: 13,
+    desc: 'Ses aiguilles tournent à l’envers. Chaque onde de choc part, puis revient : elle frappe deux fois.',
+    sdesc: 'Tout ce qui t’entoure tourne dans le mauvais sens, puis trois ondes de choc balaient l’arène.',
+    lv: ['Ondes plus larges', 'Dégâts +40 %', '2 ondes à la suite', 'L’onde explose en revenant au centre'],
+  },
 ];
 // ---------------------------------------------------------------- CHEFS-D'ŒUVRE : montre niveau 5 + la bonne pièce
 export const EVO = {
@@ -107,10 +131,16 @@ export const EVO = {
   agent: { perk: 'complic', name: 'Réseau', desc: '7 cibles, et le laser saute de l’une à l’autre.' },
   metamorphe: { perk: 'echap', name: 'Forme ultime', desc: '3 tirs, et la transformation dure deux fois plus longtemps.' },
 };
+Object.assign(EVO, {
+  chrono: { perk: 'huile', name: 'Record du monde', desc: '4 tirs à la fois, et un coup reçu ne remet plus le chrono à zéro.' },
+  gousset: { perk: 'ressort', name: 'Double savonnette', desc: 'Deux montres au bout de deux chaînes, une de chaque côté.' },
+  connectee: { perk: 'reserve', name: 'Toujours connectée', desc: '4 notifications à la fois, et chaque anneau fermé te répare.' },
+  envers: { perk: 'lume', name: 'Le monde à l’envers', desc: '3 ondes à la suite, et elles effacent les tirs.' },
+});
 EVO.reve = { perk: 'lume', name: 'Le rêve accompli', desc: 'Un tir de plus, dégâts +30 %, et tes pièces brillent d’or.' };
 export const W = Object.fromEntries(WATCHES.map((w, i) => [w.id, { ...w, i }]));
 // la montre composée par le joueur : sa couleur et ses effets dépendent de ses pièces (voir reve.js)
-W.reve = { id: 'reve', i: 14, name: 'Montre de rêve', tag: 'Sur mesure', color: '#cfe0ee', cost: 0, special: 'Pouvoir de la lunette', scd: 12, desc: 'La montre que tu as composée, pièce par pièce.', sdesc: 'Dépend de la lunette que tu as montée.', lv: ['Dégâts +25 %', 'Un tir de plus', 'L’effet du cadran arrive deux fois plus souvent', 'Cadence +30 %'] };
+W.reve = { id: 'reve', i: WATCHES.length, name: 'Montre de rêve', tag: 'Sur mesure', color: '#cfe0ee', cost: 0, special: 'Pouvoir de la lunette', scd: 12, desc: 'La montre que tu as composée, pièce par pièce.', sdesc: 'Dépend de la lunette que tu as montée.', lv: ['Dégâts +25 %', 'Un tir de plus', 'L’effet du cadran arrive deux fois plus souvent', 'Cadence +30 %'] };
 
 // ---------------------------------------------------------------- PIÈCES (bonus de partie)
 export const PERKS = [
@@ -140,6 +170,8 @@ export const COMBOS = {
   reveil: { name: 'Réveil brutal', how: 'Fais sonner la Vibrante sur un ennemi endormi.' },
   ciel: { name: 'Carillon céleste', how: 'Fais passer une sonnerie sur une étoile : elle éclate.' },
   pile: { name: 'Pile à plat', how: 'Fais exploser une pile au milieu de 4 ennemis.' },
+  lasso: { name: 'Coup de lasso', how: 'Attrape un ennemi rapetissé avec la chaîne de la Gousset.' },
+  bug: { name: 'Bug général', how: 'Envoie une notification de la Connectée sur un ennemi trempé.' },
   circuit: { name: 'Court-circuit', how: 'Touche un ennemi trempé avec du plasma ou des éclairs.' },
 };
 
@@ -153,6 +185,7 @@ export const ENEMIES = {
   glass:  { name: 'Sablier',  hp: 60,  spd: 1.8, r: 0.95, dmg: 8,  xp: 4 },
   pile:   { name: 'Pile',     hp: 10,  spd: 0,   r: 0.8,  dmg: 0,  xp: 0 },
   barrel: { name: 'Barillet', hp: 150, spd: 2.3, r: 1.4,  dmg: 17, xp: 6 },
+  horloge: { name: 'La Grande Horloge', hp: 850, spd: 0, r: 2, dmg: 15, xp: 14, boss: 1 },
   b3:  { name: 'Le Grand Rouage',    hp: 2300, spd: 3.2, r: 2.7, dmg: 18, xp: 30, boss: 1 },
   b6:  { name: 'Le Balancier',       hp: 6800, spd: 3.0, r: 2.3, dmg: 18, xp: 40, boss: 1 },
   b9:  { name: 'Le Cristal Maître',  hp: 14000, spd: 0,   r: 2.4, dmg: 18, xp: 50, boss: 1 },
@@ -176,6 +209,8 @@ export const COMPLICATIONS = {
   huile: { name: 'Huile renversée', desc: 'Ça glisse, et les ennemis volent quand tu les frappes', from: 4, color: '#ffb648' },
   geant: { name: 'Grosses pièces', desc: 'Peu d’ennemis, mais énormes et généreux', from: 4, color: '#ff7a5c' },
   pointe: { name: 'Heure de pointe', desc: 'Une marée de rouages, points doublés', from: 5, color: '#ff5a3c' },
+  ete: { name: 'Changement d’heure', desc: 'On avance ! Cette heure passe deux fois plus vite', from: 4, color: '#ffe27a' },
+  express: { name: 'Remontage express', desc: 'Tes pouvoirs reviennent trois fois plus vite', from: 2, color: '#a58bff' },
   piles: { name: 'Livraison de piles', desc: 'Des piles partout : tire dessus !', from: 2, color: '#5fe3ff' },
 };
 // bonus trouvés au sol
@@ -205,6 +240,10 @@ export const MARKS = [
   { id: 'harmonie', name: 'Montre parfaite', desc: 'Monte 6 pièces de la même famille', r: 80 },
   { id: 'parfait', name: 'À la seconde près', desc: 'Réussis 10 esquives parfaites dans une partie', r: 30 },
   { id: 'equipe', name: 'Bien engrenés', desc: 'Remonte un coéquipier arrêté', r: 30 },
+  { id: 'horloge', name: 'L’heure a sonné', desc: 'Arrête la Grande Horloge avant qu’elle reparte', r: 30 },
+  { id: 'envers', name: 'À contresens', desc: 'Passe la VI avec l’Antihoraire au poignet', r: 30 },
+  { id: 'chrono', name: 'Tour d’honneur', desc: 'Reste 40 secondes sans être touché avec la Chrono', r: 30 },
+  { id: 'match', name: 'Montre du match', desc: 'Sois le plus utile d’une partie en ligne', r: 30 },
   { id: 'combos', name: 'Tout s’emboîte', desc: 'Découvre tous les combos', r: 80 },
 ];
 

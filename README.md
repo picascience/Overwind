@@ -12,7 +12,7 @@ L'arène est un cadran géant. Tu tiens douze heures de 40 secondes, avec un bos
 
 ![L’Émeraude, l’Étoilée et la Vibrante](docs/montres.jpg)
 
-## Les 14 montres
+## Les 18 montres
 
 L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies montres. Elles affichent l’heure et la date réelles, et l’Étoilée la phase de la lune du jour.
 
@@ -32,10 +32,14 @@ L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies 
 | **L'Abyssale** | Aspire | Un vortex, puis l'implosion |
 | **L'Agent** | Scanne | Un hologramme sert de leurre, puis explose |
 | **La Métamorphe** | Te transforme | Boule d'acier, bobine d'éclairs ou comète |
+| **La Chrono** | Tire de plus en plus vite tant que rien ne te touche | Sprint : vitesse maximale et sol qui brûle derrière toi |
+| **La Gousset** | Fauche en arc de cercle au bout de sa chaîne | Un moulinet immense, puis l'explosion |
+| **La Connectée** | Ses notifications trouvent leur cible toutes seules | Tout le monde se bloque sur « mise à jour en cours » |
+| **L'Antihoraire** | Tourne à l'envers : ses ondes de choc partent, puis reviennent | Tout tourne dans le mauvais sens, puis trois ondes balaient l'arène |
 
-Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 11 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
+Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 13 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
 
-Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. Des bonus apparaissent au sol, dont un qui te rend géant. 18 poinçons (défis) rapportent des rubis.
+Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 22 poinçons (défis) rapportent des rubis.
 
 ![La couronne géante](docs/jeu-2.jpg)
 ![La nuit phosphorescente](docs/jeu-3.jpg)
@@ -50,6 +54,8 @@ Les boss et les mécanismes dorés lâchent des pièces : aiguilles, cadran, lun
 
 - **En ligne, de 2 à 4 joueurs** : crée un salon, envoie le lien ou le code de 5 lettres. Un joueur qui s'arrête peut être remonté par les autres.
 - **À deux sur le même PC** : ZQSD pour l'un, les flèches ou une manette pour l'autre.
+- **Le bilan compare tout le monde** : montre du match, part d'utilité, titre de chacun, dégâts, combos, remontages et dégâts par montre.
+- **Messages rapides en ligne** : T ou la bulle, puis un chiffre.
 
 Le jeu en ligne passe directement d'un navigateur à l'autre (WebRTC). La mise en relation utilise le serveur public gratuit de [PeerJS](https://peerjs.com) : il reçoit le code du salon et les informations techniques de connexion, jamais ton nom ni ta progression. Si la liaison directe échoue, les données chiffrées peuvent passer par son relais. Comme dans toute connexion directe, les joueurs d'un salon peuvent techniquement voir l'adresse IP des autres : joue avec des gens que tu connais. Certains réseaux très fermés (entreprise, école, certaines 4G) peuvent bloquer la connexion.
 

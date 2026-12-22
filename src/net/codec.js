@@ -3,7 +3,7 @@ import { WATCHES, COMPLICATIONS, BONUS, ENEMIES } from '../sim/data.js';
 const TAU = Math.PI * 2;
 export const WID = [...WATCHES.map(w => w.id), 'reve'];
 const CX = ['', ...Object.keys(COMPLICATIONS)], BO = ['', ...Object.keys(BONUS)], EN = Object.keys(ENEMIES), FO = ['', 'ball', 'tesla', 'comet'];
-const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x'], HA = ['blast', 'sector', 'beam'];
+const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'];
 
 class IO {
   constructor(buf, w) { this.b = buf; this.d = new DataView(buf); this.o = 0; this.w = w; }
@@ -23,7 +23,7 @@ function describe(io, s) {
   s.players = io.list(s.players, 4, c => { const p = c.p ||= {};
     p.x = io.pos(p.x); p.y = io.pos(p.y); p.vx = io.sx(p.vx, 4); p.vy = io.sx(p.vy, 4); p.a = io.ang(p.a); p.hp = io.f32(p.hp); p.max = io.u16(p.max); p.inv = io.fx(p.inv, 50); p.dashCd = io.fx(p.dashCd, 100); p.flash = io.fx(p.flash, 200); p.perf = io.fx(p.perf, 80); p.tp = io.u8(p.tp & 255);
     const f = io.en(p.form?.k || '', FO); if (!io.w) p.form = f ? { k: f, t: 1, pow: 1, tick: 9 } : null;
-    c.bigT = io.fx(c.bigT, 30); c.turboT = io.fx(c.turboT, 30); c.active = io.u8(c.active); [c.down, c.out, c.link, c.near] = io.bits(c.down, c.out, c.link, c.near); c.rev = io.fx(c.rev, 250); c.shT = io.fx(c.shT, 20);
+    c.bigT = io.fx(c.bigT, 30); c.turboT = io.fx(c.turboT, 30); c.active = io.u8(c.active); [c.down, c.out, c.link, c.near] = io.bits(c.down, c.out, c.link, c.near); c.rev = io.fx(c.rev, 250); c.shT = io.fx(c.shT, 20); c.sprT = io.fx(c.sprT, 40); c.heat = io.fx(c.heat, 200);
     c.slots = io.list(c.slots, 6, q => { q.id = io.en(q.id, WID); q.lvl = io.u8(q.lvl); q.scd = io.fx(Math.max(0, q.scd || 0), 12); q.smax = io.fx(q.smax, 12); q.open = io.fx(q.open, 100); });
     c.links = io.list(c.links, 24, l => { for (let i = 0; i < 4; i++) l[i] = io.pos(l[i]); }); if (!io.w) c.links = c.links.map(l => [l[0], l[1], l[2], l[3]]);
   });
@@ -48,9 +48,9 @@ const byId = (old, neu, up) => { const m = new Map(old.map(o => [o.id, o])); ret
 export function applySnap(g, s, dt) {
   const v = (o, n) => { const k = Math.max(0.03, dt); o.wx = Math.max(-40, Math.min(40, (n.x - (o.lx ?? o.tx)) / k)); o.wy = Math.max(-40, Math.min(40, (n.y - (o.ly ?? o.ty)) / k)); if (Math.hypot(n.x - o.x, n.y - o.y) > 5) { o.x = n.x; o.y = n.y; o.wx = o.wy = 0; } o.lx = n.x; o.ly = n.y; }, none = (o, n) => { o.wx = n.vx; o.wy = n.vy; };
   g.enemies = byId(g.enemies, s.enemies, v); for (const e of g.enemies) { e.lx = e.tx; e.ly = e.ty; } g.shots = byId(g.shots, s.shots, none); g.ebul = byId(g.ebul, s.ebul, none); for (const l of [g.shots, g.ebul]) for (const o of l) { o.wx = o.vx; o.wy = o.vy; } g.zones = byId(g.zones, s.zones, v);
-  if (s.picks) g.picks = byId(g.picks, s.picks, v).map(k => { k.t ??= 0; return k; }); g.haz = s.haz; g.boss = g.enemies.find(e => e.boss) || null; g.snapAge = 0;
+  if (s.picks) g.picks = byId(g.picks, s.picks, v).map(k => { k.t ??= 0; return k; }); g.haz = s.haz; g.boss = g.enemies.find(e => e.boss && e.type !== 'horloge') || null; g.snapAge = 0;
   for (const k of ['time', 'hour', 'hourT', 'tension', 'over', 'overMax', 'rewT', 'rewinds', 'lvl', 'xp', 'kills', 'score', 'rubis', 'streak', 'cx']) g[k] = s[k];
-  s.players.forEach((n, i) => { const c = g.players[i]; if (!c) return; const p = c.p, q = n.p, own = i === g.local; Object.assign(c, { bigT: n.bigT, turboT: n.turboT, active: n.active, down: n.down, out: n.out, link: n.link, near: n.near, rev: n.rev, shT: n.shT, links: n.links, slots: n.slots.map((sl, j) => Object.assign(c.slots[j]?.id === sl.id ? c.slots[j] : { cd: 0, n: 0 }, sl)) });
+  s.players.forEach((n, i) => { const c = g.players[i]; if (!c) return; const p = c.p, q = n.p, own = i === g.local; Object.assign(c, { bigT: n.bigT, turboT: n.turboT, active: n.active, down: n.down, out: n.out, link: n.link, near: n.near, rev: n.rev, shT: n.shT, sprT: n.sprT, heat: n.heat, links: n.links, slots: n.slots.map((sl, j) => Object.assign(c.slots[j]?.id === sl.id ? c.slots[j] : { cd: 0, n: 0 }, sl)) });
     p.hp = q.hp; p.max = q.max; p.inv = q.inv; p.flash = Math.max(p.flash || 0, q.flash); p.perf = q.perf; p.form = q.form; if (own) { if (p.tp !== q.tp) { p.tp = q.tp; p.x = q.x; p.y = q.y; p.vx = p.vy = 0; } if (g.rewT > 0 || c.down) { c.tx = q.x; c.ty = q.y; } if (!(g.dashLock > 0)) p.dashCd = q.dashCd; } else { c.tx = q.x; c.ty = q.y; p.vx = q.vx; p.vy = q.vy; c.ta = q.a; if (Math.hypot(q.x - p.x, q.y - p.y) > 6) { p.x = q.x; p.y = q.y; } } });
   g.np = g.players.filter(c => !c.out).length;
 }
@@ -58,7 +58,7 @@ export function stepGhost(g, dt, inp) {
   g.time += dt; g.snapAge = (g.snapAge || 0) + dt; g.dashLock = Math.max(0, (g.dashLock || 0) - dt); const age = g.snapAge, ex = age < 0.22, S = 1 - Math.exp(-dt * 17), F = 1 - Math.exp(-dt * 26), fr = g.over > 0, me = g.me = g.players[g.local], p = me.p; if (!fr) g.hourT += g.boss ? 0 : dt; else g.over -= dt;
   const mv = (o, k) => { if (ex) { o.tx += o.wx * dt; o.ty += o.wy * dt; } o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; };
   for (const e of g.enemies) { mv(e, S); e.flash = Math.max(0, e.flash - dt * 6); if (e.spawnT > 0) e.spawnT -= dt; if (e.t > 0) e.t -= dt; if (!(e.frozen > 0) && !fr) e.ph += dt * 3; } for (const q of g.shots) { mv(q, F); q.t += dt; q.life = Math.max(0.02, q.life - dt); } if (!fr) for (const b of g.ebul) mv(b, F);
-  for (const z of g.zones) { mv(z, S); z.t += dt; z.life -= dt; if (z.k === 'ring' && !z.delay) z.r += dt * 14; if (z.k === 'aig') z.a += dt * 5.2; if (z.k === 'sun') z.a += dt * 3; } for (const h of g.haz) { if (!fr) h.t += dt; if (h.t > h.warn) h.a += h.spin * dt; } for (const k of g.picks) { mv(k, S); k.t += dt; }
+  for (const z of g.zones) { mv(z, S); z.t += dt; z.life -= dt; if (z.k === 'ring' && !z.delay) z.r += dt * 14; if (z.k === 'aig') z.a += dt * 5.2; if (z.k === 'onde' && !z.delay) z.r = Math.max(0.1, z.r + (z.big ? 20 : -20) * dt); if (z.k === 'chaine' && !z.delay) z.a += (z.big ? 7.5 : -7.5) * dt; if (z.k === 'sun') z.a += dt * 3; } for (const h of g.haz) { if (!fr) h.t += dt; if (h.t > h.warn) h.a += h.spin * dt; } for (const k of g.picks) { mv(k, S); k.t += dt; }
   for (const c of g.players) { for (const q of c.slots) { q.scd = Math.max(0, q.scd - dt); q.open = Math.max(0, q.open - dt); } if (c === me) continue; const o = c.p; o.flash = Math.max(0, o.flash - dt * 3); c.tx ??= o.x; c.ty ??= o.y; c.tx += o.vx * dt * (ex ? 1 : 0); c.ty += o.vy * dt * (ex ? 1 : 0); o.x += ((c.tx ?? o.x) - o.x) * S; o.y += ((c.ty ?? o.y) - o.y) * S; let d = ((c.ta ?? o.a) - o.a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; o.a += d * F; }
   if (g.rewT > 0 || me.down) { g.rewT = Math.max(0, g.rewT - dt); p.vx = p.vy = 0; p.x += ((me.tx ?? p.x) - p.x) * F; p.y += ((me.ty ?? p.y) - p.y) * F; return; }
   const cd = p.dashCd, hp = p.inv; g.stepPlayer(dt, inp); p.inv = Math.max(p.inv, hp - dt); if (p.dashCd > cd) g.dashLock = 0.4;

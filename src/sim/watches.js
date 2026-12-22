@@ -1,4 +1,4 @@
-// Tirs et pouvoirs des 12 montres.
+// Tirs et pouvoirs des montres.
 import { fireReve, specialReve } from './reve.js';
 const TAU = Math.PI * 2;
 const FORMS = ['ball', 'tesla', 'comet'];
@@ -32,8 +32,20 @@ export function fireWatch(s, slot, a, act) {
       return 0.075;
     }
     case 'metamorphe': fan(L >= 6 ? 3 : L >= 4 ? 2 : 1, 0.16, b => s.shot('plasma', ox, oy, b + s.r(-0.06, 0.06), 29, { dmg: (13 + 2 * L) * (L >= 2 ? 1.4 : 1), life: 0.7, r: 0.45, pierce: 1, w })); return 0.33;
+    case 'chrono': { const q = heat(s, L); fan(L >= 6 ? 4 : L >= 2 ? 2 : 1, 0.1, b => s.shot('pulse', ox, oy, b + s.r(-0.03, 0.03), 36, { dmg: (8 + 1.5 * L) * (L >= 4 ? 1.4 : 1), life: 0.6, r: 0.38, push: 1, w })); return 0.34 / (1 + q * 1.9); }
+    case 'gousset': { const d = slot.n % 2 ? 1 : -1; swing(s, L, a, d); if (L >= 4 && d < 0) swing(s, L, a, 1, 0.34); return 0.7; }
+    case 'connectee': fan(L >= 6 ? 4 : L >= 2 ? 2 : 1, 0.5, b => s.shot('notif', ox, oy, b + s.r(-0.2, 0.2), 20, { dmg: (15 + 3 * L) * (L >= 4 ? 1.4 : 1), life: 1.2, r: 0.45, push: 2, pierce: L >= 5 ? 1 : 0, w })); return 0.46;
+    case 'envers': for (let i = 0; i < (L >= 6 ? 3 : L >= 4 ? 2 : 1); i++) s.onde(p.x, p.y, { dmg: (14 + 4 * L) * (L >= 3 ? 1.4 : 1) * (i ? 0.6 : 1), rmax: (L >= 2 ? 8 : 6.2) * s.area, delay: i * 0.22, boom: L >= 5 && !i, clear: L >= 6 }); return 1.05;
   }
   return 1;
+}
+
+// la Chrono : 0 au départ, 1 quand elle est lancée à fond
+export const heat = (s, L) => s.me.sprT > 0 ? 1.25 : Math.min(1, (s.me.run || 0) / (L >= 3 ? 9 : 18));
+// la Gousset : un coup de chaîne, d'un côté puis de l'autre
+function swing(s, L, a, dir, delay = 0) {
+  const n = L >= 6 ? 2 : 1, dur = 0.36, span = 2.7;
+  s.zone({ k: 'chaine', x: s.p.x, y: s.p.y, r: 1.15, a: a - dir * span / 2, t: 0, life: dur, delay, dir, big: dir > 0, spin: span / dur, n, len: (L >= 2 ? 6.4 : 5) * s.area, dmg: (33 + 7 * L) * (L >= 3 ? 1.4 : 1), push: 9, seen: [], boom: L >= 5 });
 }
 
 function dart(s, e, dmg) {
@@ -63,5 +75,9 @@ export function fireSpecial(s, slot, a) {
     case 'abyssale': { const t = s.nearest(p.x, p.y, 14), d = t ? Math.min(9, Math.hypot(t.x - p.x, t.y - p.y)) : 6; s.zone({ k: 'well', x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, r: 7.5 * A, t: 0, life: 3.4, tick: 0, dmg: 6.5 * k }); break; }
     case 'agent': s.zone({ k: 'decoy', x: p.x + Math.cos(a) * 3, y: p.y + Math.sin(a) * 3, r: 1, t: 0, life: 4.6, a, dmg: 105 * k }); p.inv = Math.max(p.inv, 0.6); break;
     case 'metamorphe': { const f = FORMS[p.formN++ % 3], t = (6 + (L >= 3 ? 2 : 0) + (L >= 5 ? 2 : 0)) * (L >= 6 ? 2 : 1); p.form = { k: f, t, max: t, tick: 0, pow: k * (L >= 5 ? 1.6 : 1) }; s.emit('form', { k: f, x: p.x, y: p.y }); break; }
+    case 'chrono': s.me.sprT = 5; s.me.sprK = k; p.dashCd = 0; s.emit('sprint', { x: p.x, y: p.y }); break;
+    case 'gousset': s.zone({ k: 'chaine', x: p.x, y: p.y, r: 1.6, a, t: 0, life: 1.7, dir: -1, big: false, spin: TAU * 3 / 1.7, n: 2, len: 9.5 * A, dmg: 30 * k, push: 0, pull: 1, seen: [], fin: 95 * k }); break;
+    case 'connectee': s.emit('nova', { x: p.x, y: p.y, r: 15 * A, c: '#ff3f7a' }); for (const e of s.near(p.x, p.y, 15 * A).slice(0, 24)) { if (e.type === 'pile') continue; if (!e.boss) e.stun = Math.max(e.stun || 0, 1.9); e.bombs.push({ q: s.me.i, t: 1.7 + s.r(0.35), n: 9, dmg: 46 * k, r: 2.6, w: 'connectee' }); e.bombs.sort((x, y) => x.t - y.t); } break;
+    case 'envers': s.zone({ k: 'cyclo', x: p.x, y: p.y, r: 12 * A, t: 0, life: 2.4, tick: 0, dmg: 9 * k, fin: 44 * k }); break;
   }
 }

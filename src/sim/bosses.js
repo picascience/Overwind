@@ -10,6 +10,16 @@ export function bossAI(s, e, dt, dx, dy, d, ang) {
   AI[e.type](s, e, dt, dx, dy, d, ang, rage);
 }
 const AI = {
+  // la Grande Horloge : ne bouge pas, sonne, appelle du renfort, puis repart
+  horloge(s, e, dt, dx, dy, d, ang, rage) {
+    e.a = -Math.PI / 2; e.ph += dt * (rage ? 4 : 2.6); e.left = (e.left ?? 26) - dt; if (e.left <= 0) { s.clockGo(e); return; }
+    if (e.st === 0 && e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 2; e.st = 1; e.n = e.k ? 1 : Math.min(6, 2 + (s.hour >> 1)); s.haz.push({ k: 'blast', x: e.x, y: e.y, r: 6.2, t: 0, warn: 1, life: 1, dmg: e.dmg }); e.t = 1; }
+    else if (e.st === 1 && e.t <= 0) {
+      s.emit('bell', { x: e.x, y: e.y });
+      if (e.k) { const n = 4 + Math.min(5, s.hour >> 1); for (let i = 0; i < n; i++) { const b = i / n * TAU; s.spawn(s.pick(), e.x + Math.cos(b) * 4.5, e.y + Math.sin(b) * 4.5, 0.9); } } else ring(s, e, rage ? 14 : 10, 7.5, e.n * 0.31);
+      if (--e.n <= 0) { e.st = 0; e.t = rage ? 1.6 : 2.4; } else e.t = rage ? 0.45 : 0.6;
+    }
+  },
   // roule, charge, rebondit sur la lunette
   b3(s, e, dt, dx, dy, d, ang, rage) {
     if (e.st === 0) { e.a = turn(e.a, ang, Math.min(1, dt * 4)); e.x += Math.cos(e.a) * e.spd * dt; e.y += Math.sin(e.a) * e.spd * dt; e.ph += dt * 1.6; if (e.t <= 0) { e.st = 1; e.t = 0.85; e.n = rage ? 5 : 3; s.emit('charge', { big: 1, x: e.x, y: e.y }); } }

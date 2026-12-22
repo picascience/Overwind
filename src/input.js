@@ -15,7 +15,7 @@ export class Input {
     if (this.stick) { const dx = (this.stick.x - this.stick.x0) / 46, dy = (this.stick.y - this.stick.y0) / 46; if (Math.hypot(dx, dy) > 0.18) { mx = dx; my = dy; } }
     if (this.aimS) { const dx = this.aimS.x - this.aimS.x0, dy = this.aimS.y - this.aimS.y0; if (Math.hypot(dx, dy) > 14) aim = Math.atan2(dy, dx); }
     else if (!this.touch && this.mouse && !this.autoAim && !this.pad) { const g = view.groundAt(this.mouse[0] / innerWidth * 2 - 1, 1 - this.mouse[1] / innerHeight * 2); if (g) aim = Math.atan2(g.z - sim.p.y, g.x - sim.p.x); }
-    let sw = -1; for (let i = 0; i < 4; i++) if (E['Digit' + (i + 1)] || E['swap' + i]) sw = i; if (this.wheel && n > 1) sw = (sim.active + this.wheel + n) % n; this.wheel = 0; if (E.Tab && n > 1) sw = (sim.active + 1) % n;
+    let sw = -1; for (let i = 0; i < 4; i++) if (!this.noNum && E['Digit' + (i + 1)] || E['swap' + i]) sw = i; if (this.wheel && n > 1) sw = (sim.active + this.wheel + n) % n; this.wheel = 0; if (E.Tab && n > 1) sw = (sim.active + 1) % n;
     const o = { mx, my, aim, fire: true, dash: !!(E.Space || E.dash), special: !!(E.KeyE || E.special), over: !!(E.KeyR || E.KeyF || E.ShiftLeft || E.over), swap: sw };
     this.pads().slice(0, 1).forEach(g => this.padIn(g, o, sim.me)); this.edge = {}; return o;
   }
