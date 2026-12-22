@@ -39,9 +39,14 @@ function describe(io, s) {
   const [full] = io.bits(io.w ? s.sendPicks : 0); if (full) s.picks = io.list(s.picks, 250, k => { k.id = io.u16(k.id); k.k = io.en(k.k, PK); k.x = io.pos(k.x); k.y = io.pos(k.y); if (k.k === 'bonus') k.v = io.en(k.v, BO); else k.v = io.u8(k.v); });
   return s;
 }
+function duelIO(io, s) { // l'état du duel, seulement quand il y en a un
+  const [on] = io.bits(!!s.duel); if (!on) { s.duel = null; return; } const d = s.duel ||= {}; d.r = io.u8(d.r); d.ph = io.en(d.ph, PH); d.t = io.fx(Math.max(0, d.t || 0), 50); d.T = io.f32(d.T); d.R = io.fx(d.R, 8); d.need = io.u8(d.need); d.w = io.u8((d.w ?? -1) + 1) - (io.w ? 0 : 1); d.by = io.u8((d.by ?? -1) + 1) - (io.w ? 0 : 1); if (io.w) { d.w = d.w | 0; d.by = d.by | 0; }
+  if (io.w) for (let i = 0; i < 4; i++) { io.u8(d.wins[i] || 0); io.fx(s.players[i]?.ten || 0, 2.5); } else { d.wins = []; d.ten = []; for (let i = 0; i < 4; i++) { d.wins.push(io.u8()); d.ten.push(io.fx(0, 2.5)); } }
+}
+const PH = ['pret', 'go', 'fin', 'carte', 'over'];
 const buf = new ArrayBuffer(65536);
-export function pack(sim) { const io = new IO(buf, true); describe(io, sim); return buf.slice(0, io.o); }
-export const unpack = b => describe(new IO(b, false), {});
+export function pack(sim) { const io = new IO(buf, true); const { w, by } = sim.duel || {}; describe(io, sim); duelIO(io, sim); if (sim.duel) { sim.duel.w = w; sim.duel.by = by; } return buf.slice(0, io.o); }
+export const unpack = b => { const io = new IO(b, false), s = describe(io, {}); duelIO(io, s); return s; };
 
 // ------------------------------------------------------------ chez l'invité : la partie « fantôme »
 const byId = (old, neu, up) => { const m = new Map(old.map(o => [o.id, o])); return neu.map(n => { const o = m.get(n.id); if (!o || (o.k ?? o.type) !== (n.k ?? n.type)) { n.tx = n.x; n.ty = n.y; n.wx = n.wy = 0; return n; } const { x, y } = o; up(o, n); Object.assign(o, n); o.x = x; o.y = y; o.tx = n.x; o.ty = n.y; return o; }); };
@@ -52,6 +57,7 @@ export function applySnap(g, s, dt) {
   for (const k of ['time', 'hour', 'hourT', 'tension', 'over', 'overMax', 'rewT', 'rewinds', 'lvl', 'xp', 'kills', 'score', 'rubis', 'streak', 'cx']) g[k] = s[k];
   s.players.forEach((n, i) => { const c = g.players[i]; if (!c) return; const p = c.p, q = n.p, own = i === g.local; Object.assign(c, { bigT: n.bigT, turboT: n.turboT, active: n.active, down: n.down, out: n.out, link: n.link, near: n.near, rev: n.rev, shT: n.shT, sprT: n.sprT, heat: n.heat, links: n.links, slots: n.slots.map((sl, j) => Object.assign(c.slots[j]?.id === sl.id ? c.slots[j] : { cd: 0, n: 0 }, sl)) });
     p.hp = q.hp; p.max = q.max; p.inv = q.inv; p.flash = Math.max(p.flash || 0, q.flash); p.perf = q.perf; p.form = q.form; if (own) { if (p.tp !== q.tp) { p.tp = q.tp; p.x = q.x; p.y = q.y; p.vx = p.vy = 0; } if (g.rewT > 0 || c.down) { c.tx = q.x; c.ty = q.y; } if (!(g.dashLock > 0)) p.dashCd = q.dashCd; } else { c.tx = q.x; c.ty = q.y; p.vx = q.vx; p.vy = q.vy; c.ta = q.a; if (Math.hypot(q.x - p.x, q.y - p.y) > 6) { p.x = q.x; p.y = q.y; } } });
+  if (s.duel && g.duel) { const { ten, wins, ...d } = s.duel; Object.assign(g.duel, d); g.duel.wins = wins.slice(0, g.players.length); g.players.forEach((c, i) => { c.ten = ten[i]; }); for (const e of g.enemies) if (e.type === 'rival') { e.rv = e.st; const c = g.players[e.rv]; e.off = !c || c.down || c.out; e.sx = e.x; e.sy = e.y; } }
   g.np = g.players.filter(c => !c.out).length;
 }
 export function stepGhost(g, dt, inp) {

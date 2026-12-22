@@ -40,12 +40,12 @@ export function stepWorld(s, dt) {
       s.wT = w.every * (0.7 + s.r(0.6)); const L = s.living, c = L[s.r(L.length) | 0]; if (c) { const a = s.r(TAU), near = s.r() < 0.45, d = near ? s.r(3) : 5 + s.r(10); let x = c.p.x + c.p.vx * (near ? 0.5 : 0) + Math.cos(a) * d, y = c.p.y + c.p.vy * (near ? 0.5 : 0) + Math.sin(a) * d; const l = Math.hypot(x, y); if (l > ARENA_R - 3) { x *= (ARENA_R - 3) / l; y *= (ARENA_R - 3) / l; } s.haz.push({ k: 'blast', fx: w.fx, x, y, r: w.fx === 'marteau' ? 3.7 : 3.1, t: 0, warn: w.fx === 'marteau' ? 1.15 : 1.3, life: 1, dmg: 11 * s.dDmg }); }
     }
   }
-  if (w.pools.length) { s.poT = (s.poT || 0) - dt; if (s.poT <= 0) { s.poT = 0.3; for (const q of w.pools) for (const e of s.near(q.x, q.y, q.r - 0.5)) if (!(e.z > 1) && !e.boss) s.hurt(e, 9 + s.hour * 5, { dot: 1 }); } for (const c of s.living) { s.me = c; const p = c.p; if (p.dashT <= 0 && !p.rail) for (const q of w.pools) if (Math.hypot(p.x - q.x, p.y - q.y) < q.r - 0.2) { s.hitPlayer(9 * s.dDmg, q.x, q.y); break; } } }
-  if (s.holeOn) { for (const e of s.near(0, 0, w.hole - 0.6)) if (!e.boss && !e.host) { s.emit('avale', { x: e.x, y: e.y }); s.hurt(e, 70 + s.hour * 45, { np: 1 }); } for (const c of s.living) { s.me = c; if (Math.hypot(c.p.x, c.p.y) < w.hole - 0.9) { if (s.hitPlayer(13 * s.dDmg, 0, 0)) { const a = Math.atan2(c.p.y, c.p.x) || 0; c.p.x = Math.cos(a) * (w.hole + 1.6); c.p.y = Math.sin(a) * (w.hole + 1.6); c.p.tp++; } } } }
+  if (w.pools.length) { s.poT = (s.poT || 0) - dt; if (s.poT <= 0) { s.poT = 0.3; for (const q of w.pools) for (const e of s.near(q.x, q.y, q.r - 0.5)) if (e.rv === undefined && !(e.z > 1) && !e.boss) s.hurt(e, 9 + s.hour * 5, { dot: 1 }); } for (const c of s.living) { s.me = c; const p = c.p; if (p.dashT <= 0 && !p.rail) for (const q of w.pools) if (Math.hypot(p.x - q.x, p.y - q.y) < q.r - 0.2) { s.hitPlayer(9 * s.dDmg, q.x, q.y); break; } } }
+  if (s.holeOn) { for (const e of s.near(0, 0, w.hole - 0.6)) if (e.rv === undefined && !e.boss && !e.host) { s.emit('avale', { x: e.x, y: e.y }); s.hurt(e, 70 + s.hour * 45, { np: 1 }); } for (const c of s.living) { s.me = c; if (Math.hypot(c.p.x, c.p.y) < w.hole - 0.9) { if (s.hitPlayer(13 * s.dDmg, 0, 0)) { const a = Math.atan2(c.p.y, c.p.x) || 0; c.p.x = Math.cos(a) * (w.hole + 1.6); c.p.y = Math.sin(a) * (w.hole + 1.6); c.p.tp++; } } } }
 }
 // un danger du décor qui frappe
 export function worldBlast(s, h) {
   const f = h.fx, pw = (f === 'marteau' ? 150 : 80) + s.hour * (f === 'marteau' ? 55 : 32);
-  for (const e of s.near(h.x, h.y, h.r)) { s.hurt(e, e.boss ? pw * 1.4 : pw, { push: f === 'geyser' ? 20 : 9, pa: Math.atan2(e.y - h.y, e.x - h.x) }); if (f === 'glace' && !e.dead) s.freeze(e, 2.4); if (f === 'geyser') e.wet = 5; }
+  for (const e of s.near(h.x, h.y, h.r)) { if (e.rv !== undefined) continue; s.hurt(e, e.boss ? pw * 1.4 : pw, { push: f === 'geyser' ? 20 : 9, pa: Math.atan2(e.y - h.y, e.x - h.x) }); if (f === 'glace' && !e.dead) s.freeze(e, 2.4); if (f === 'geyser') e.wet = 5; }
   s.emit('decor', { x: h.x, y: h.y, r: h.r, f });
 }

@@ -189,6 +189,7 @@ export const ENEMIES = {
   viseur: { name: 'Viseur',   hp: 48,  spd: 2.6, r: 0.8,  dmg: 14, xp: 4 },
   nid:    { name: 'Gigogne',  hp: 46,  spd: 3.4, r: 1.15, dmg: 11, xp: 3 },
   mortier: { name: 'Mortier', hp: 80,  spd: 1.7, r: 1.05, dmg: 14, xp: 5 },
+  rival: { name: 'Rival',    hp: 1000, spd: 0,  r: 0.95, dmg: 0,  xp: 0 },
   maille: { name: 'Maille',   hp: 9999, spd: 8, r: 1.15, dmg: 12, xp: 0 },
   barrel: { name: 'Barillet', hp: 150, spd: 2.3, r: 1.4,  dmg: 17, xp: 6 },
   horloge: { name: 'La Grande Horloge', hp: 850, spd: 0, r: 2, dmg: 15, xp: 14, boss: 1 },
@@ -232,6 +233,14 @@ export const STREAKS = [[25, 'Bien remonté'], [60, 'Bien huilé'], [120, 'Haute
 
 // ---------------------------------------------------------------- POINÇONS (défis à vie, rapportent des rubis)
 export const MARKS = [
+  { id: 'syn10', name: 'Premiers accords', desc: 'Découvre 10 synergies', r: 20 },
+  { id: 'syn50', name: 'Alchimiste du poignet', desc: 'Découvre 50 synergies', r: 60 },
+  { id: 'syn153', name: 'Toutes les combinaisons', desc: 'Découvre les 153 synergies', r: 300 },
+  { id: 'trio6', name: 'Six grandes complications', desc: 'Déclenche les six trios', r: 100 },
+  { id: 'style5', name: 'La grande classe', desc: 'Atteins le style Grande complication', r: 40 },
+  { id: 'duel1', name: 'Premier duel', desc: 'Gagne un duel', r: 20 },
+  { id: 'duel3', name: 'Plus fort que la machine', desc: 'Bats le robot Grand maître', r: 60 },
+  { id: 'sansfaute', name: 'Pas une égratignure', desc: 'Gagne une manche de duel sans être touché', r: 40 },
   { id: 'demonte', name: 'Tournevis rapide', desc: 'Réussis 5 démontages à la suite', r: 25 },
   { id: 'coffre', name: 'Au millimètre', desc: 'Arrête l’aiguille d’un coffre dans la zone dorée', r: 20 },
   { id: 'elite', name: 'Première pièce rare', desc: 'Détruis un ennemi doré', r: 10 },

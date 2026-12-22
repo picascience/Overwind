@@ -3,13 +3,13 @@
 import { cleanReve, cleanName } from '../sim/reve.js';
 import { WATCHES } from '../sim/data.js';
 import { WID } from './codec.js';
-export const PROTO = 4; const PRE = 'overwind-salon-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const PROTO = 5; const PRE = 'overwind-salon-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(n => ABC[n % ABC.length]).join('');
 export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 export function cleanProfile(q = {}) {
   const ids = new Set(WATCHES.map(w => w.id)), unlocked = Array.isArray(q.unlocked) ? [...new Set(q.unlocked.filter(i => ids.has(i)))] : [], f = {}; for (const k of ['hp', 'dmg', 'mag', 'reroll', 'luck']) f[k] = Math.max(0, Math.min(10, Math.floor(+q.forge?.[k] || 0)));
   const reve = cleanReve(q.reve); let start = WID.includes(q.start) ? q.start : 'emeraude'; if (start === 'reve' && !reve) start = 'emeraude'; if (!unlocked.length) unlocked.push('emeraude');
-  return { name: cleanName(q.name), start, unlocked, forge: f, reve, miss: Array.isArray(q.miss) ? q.miss.filter(s => /^[a-z]+\.[a-z]+$/.test(s)).slice(0, 40) : null };
+  return { name: cleanName(q.name), start, unlocked, forge: f, reve, start2: ids.has(q.start2) ? q.start2 : null, miss: Array.isArray(q.miss) ? q.miss.filter(s => /^[a-z]+\.[a-z]+$/.test(s)).slice(0, 40) : null };
 }
 export class Room {
   constructor(on) { this.on = on; this.links = []; this.role = null; this.busy = false; }

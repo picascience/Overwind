@@ -1,0 +1,14 @@
+// Le carnet des synergies : ce que chaque montre fait avec les 17 autres, et les six trios.
+import { WATCHES, W } from '../sim/data.js'; import { duo, TRIOS, ALL, COMBIN, pairKey, SIG } from '../sim/synergies.js';
+export const found = save => ALL.filter(k => save.syn[k]).length;
+export function carnet({ save, h, click, screen, audio, title, thumb, fmt, sel }) {
+  let id = sel && W[sel] && sel !== 'reve' ? sel : save.wear === 'reve' ? 'emeraude' : save.wear, tab = 'duos'; const el = h('', 'sheet syn'), n = found(save), nt = TRIOS.filter(t => save.trio[t.id]).length;
+  const row = q => { const d = duo(id, q.id), on = save.syn[d.k]; return `<div class="sy ${on ? 'on' : ''} ${d.sig ? 'sig' : ''}" style="--a:${W[id].color};--b:${q.color}"><img src="${thumb(q.id)}" alt=""><span><small>${q.name}</small><b>${d.name}</b><p>${on || d.sig ? d.desc : 'Porte-les ensemble pour découvrir leur effet.'}</p></span></div>`; };
+  const draw = () => { const L = WATCHES.filter(q => q.id !== id).sort((a, b) => !!SIG[pairKey(id, b.id)] - !!SIG[pairKey(id, a.id)]); el.innerHTML = `<div class="box"><h2>Synergies</h2><p>Deux montres portées ensemble se répondent toutes seules. Il existe 153 duos, 6 trios, et ${fmt(COMBIN)} façons de remplir ton poignet.</p><div class="syp"><b>${n} / 153</b><u style="--k:${n / 153}"></u><b>${nt} / 6</b></div><div class="seg"><button data-a="tab" data-v="duos" class="${tab === 'duos' ? 'on' : ''}">Duos</button><button data-a="tab" data-v="trios" class="${tab === 'trios' ? 'on' : ''}">Grandes complications</button></div>${tab === 'duos' ? `<div class="mini">${WATCHES.map(q => `<button data-a="sel" data-v="${q.id}" class="${q.id === id ? 'on' : ''}" style="--c:${q.color}" aria-label="${q.name}"><img src="${thumb(q.id)}" alt=""></button>`).join('')}</div><h3 style="color:${W[id].color}">${W[id].name}</h3><div class="syl">${L.map(row).join('')}</div>` : `<div class="syl one">${TRIOS.map(t => `<div class="sy tr3 on ${save.trio[t.id] ? 'sig' : ''}" style="--a:${t.c[0]};--b:${t.c[2]}"><i>${t.w.map(w => `<img src="${thumb(w)}" alt="">`).join('')}</i><span><small>${t.w.map(w => W[w].name).join(', ')}</small><b>${t.name}</b><p>${t.desc}</p></span></div>`).join('')}</div>`}<div class="row"><button class="btn gh" data-a="x">Fermer</button></div></div>`; };
+  click(el, { x: title, sel: v => { id = v; audio.play('swap'); draw(); }, tab: v => { tab = v; draw(); } }); draw(); screen(el);
+}
+// l'indice affiché sur une carte « Nouvelle montre »
+export function hint(slots, id) {
+  if (!slots.length || slots.some(s => s.id === id)) return ''; const T = TRIOS.find(t => t.w.includes(id) && t.w.every(w => w === id || slots.some(s => s.id === w))); if (T) return `<span class="hint sy2">Grande complication : ${T.name}</span>`;
+  const L = slots.map(s => ({ s, d: duo(id, s.id) })), S = L.find(q => q.d.sig) || L[0]; return `<span class="hint sy1">${S.d.sig ? 'Duo signature' : 'Synergie'} avec ${W[S.s.id].name} : ${S.d.name}</span>`;
+}

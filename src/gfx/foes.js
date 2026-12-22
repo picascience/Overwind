@@ -70,7 +70,8 @@ export class Foes {
   }
   update(sim, t) {
     foeU.uT.value = t; for (const k in this.k) this.k[k].i = 0; const d = this.d;
-    if (sim) for (const e of sim.enemies) {
+    if (sim) for (const e of this.corpse ? [...sim.enemies, this.corpse] : sim.enemies) {
+      if (e.type === 'rival') continue;
       const K = this.k[e.type]; if (K.i >= K.n) continue; const i = K.i++; const sp = e.spawnT > 0 ? 1 - e.spawnT / e.sp0 : 1; const tiny = e.tiny > 0;
       let s = e.r * (sp < 1 ? Math.max(0.01, 1 - (1 - sp) ** 3) : 1); if (e.r !== e.vr) { e.vr = e.vr ? e.vr + (e.r - e.vr) * 0.18 : e.r; s *= e.vr / e.r; }
       let y = (YOFF[e.type] || 0) * s + e.z, st = 1, sh = e.frozen > 0 && e.frozen < 0.5 ? Math.sin(t * 70) * 0.06 : 0;

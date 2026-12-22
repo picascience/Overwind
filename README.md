@@ -60,10 +60,24 @@ L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies 
 
 Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 13 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
 
-Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 27 poinçons (défis) rapportent des rubis.
+Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 37 poinçons (défis) rapportent des rubis.
 
 ![La couronne géante](docs/jeu-2.jpg)
 ![La nuit phosphorescente](docs/jeu-3.jpg)
+
+## Synergies : 4 029 combinaisons
+
+Deux montres portées ensemble créent une **synergie** : 153 paires, dont 20 duos signature. Certaines équipes de trois déclenchent une **grande complication**. Le carnet, au menu, garde celles que tu as découvertes. Avec 18 montres, il y a 4 029 façons de remplir un poignet.
+
+Jouer avec style (varier les montres, esquiver juste, enchaîner) fait monter ton grade, de Quartz à Grande complication, et ton score avec. Un boss battu a droit à son ralenti.
+
+## Duel
+
+Deux joueurs, deux montres chacun, trois manches gagnantes. La zone se resserre, le perdant d'une manche améliore ses montres, et chacun choisit une pièce légendaire en route. Contre un robot, à deux sur le même PC, ou en ligne de 2 à 4.
+
+## Grand mélange
+
+Toutes les 22 secondes, tes montres sont remplacées par d'autres.
 
 ## La montre de tes rêves
 
@@ -102,7 +116,7 @@ Aucun être vivant n'est représenté : les ennemis sont des mécanismes, sans v
 
 ## Technique
 
-- three.js et JavaScript, sans moteur de jeu. Aucun fichier d'image ou de son : montres, décor et bruitages sont fabriqués par le code.
+- three.js et JavaScript, sans moteur de jeu. Montres, décor et bruitages sont fabriqués par le code ; seules les affiches et les fonds de menu sont des images.
 - En ligne, l'hôte calcule la partie et envoie 16 photos compactes par seconde (`src/net`). Chez les invités, le mouvement est immédiat.
 - La simulation (`src/sim`) est séparée de l'affichage (`src/gfx`), ce qui permet de faire jouer des robots pour régler l'équilibrage.
 
@@ -112,4 +126,5 @@ npm run dev      # http://localhost:5188
 npm run build    # version à publier dans dist/
 npm test         # parties jouées par des robots
 node tools/missions.mjs   # les robots jouent l'aventure
+node tools/duels.mjs      # les robots se battent en duel
 ```
