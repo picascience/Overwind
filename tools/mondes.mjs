@@ -1,0 +1,7 @@
+// Les douze heures dans chaque monde : node tools/mondes.mjs [parties] [adresse 0-1] [monde]
+import { Sim } from '../src/sim/sim.js'; import { WORLDS } from '../src/sim/worlds.js'; import { WATCHES } from '../src/sim/data.js'; import { brain } from './bot.mjs'; import { goal } from './missions.mjs';
+const N = +(process.argv[2] || 6), SK = +(process.argv[3] || 0.7), all = WATCHES.map(w => w.id), RANK = { evo: -2, leg: -1, up: 0, new: 1, perk: 2, heal: 3 };
+if (process.argv[1]?.endsWith('mondes.mjs')) for (const w of WORLDS) { if (process.argv[4] && w.id !== process.argv[4]) continue; const H = [], by = {}; for (let i = 0; i < N; i++) {
+  const s = new Sim({ seed: i * 91 + 7, start: all[i % 8], unlocked: all, diff: 1, world: w.id }), M = { mx: 0, my: 0, worst: 0 };
+  for (let f = 0; f < 60 * 60 * 11 && !s.dead && s.hour < 13; f++) { while (s.pendingLevels > 0) s.choose(s.choices(3).sort((a, b) => RANK[a.k] - RANK[b.k])[0]); const h = s.p.hp; s.step(1 / 60, goal(s, brain(s, s.me, SK, f, M))); if (s.p.hp < h - 0.01) { const o = Math.hypot(s.p.x, s.p.y); const k = s.ev.some(e => e.t === 'avale') ? 'trou' : s.world.pools.some(q => Math.hypot(q.x - s.p.x, q.y - s.p.y) < q.r + 0.3) ? 'lave' : s.ev.some(e => e.t === 'decor') ? 'decor' : 'ennemis'; by[k] = (by[k] || 0) + h - s.p.hp; } s.ev.length = 0; }
+  H.push(s.hour > 12 ? 'W' : s.hour); } console.log(w.id.padEnd(7), `gagné ${H.filter(h => h === 'W').length}/${N}`, H.join(' '), 'dégâts reçus', Object.entries(by).map(([k, v]) => k + ':' + (v / N).toFixed(0)).join(' ')); }

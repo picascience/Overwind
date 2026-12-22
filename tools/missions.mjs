@@ -4,7 +4,7 @@ const N = +(process.argv[2] || 4), SK = +(process.argv[3] || 0.8), ONLY = proces
 export function goal(s, o) { // le robot va vers l'objectif, et évite pools et trou noir
   const m = s.ms, p = s.p, t = m?.kind === 'zones' ? m.pts : m?.kind === 'course' ? m.pt : m?.kind === 'garde' && Math.hypot(p.x, p.y) > 9 ? m.core : null;
   if (t && (m.kind !== 'zones' || Math.hypot(t.x - p.x, t.y - p.y) > 2)) { const d = Math.hypot(t.x - p.x, t.y - p.y), k = m.kind === 'course' ? 1.6 : 0.9; o.mx += (t.x - p.x) / d * k; o.my += (t.y - p.y) / d * k; if (m.kind === 'course' && p.dashCd <= 0 && d > 6) o.dash = true; }
-  for (const q of [...s.world.pools, ...(s.world.hole ? [{ x: 0, y: 0, r: 4 }] : []), ...s.world.pillars]) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < q.r + 1.6) { o.mx -= (q.x - p.x) / d * 2; o.my -= (q.y - p.y) / d * 2; } } return o;
+  for (const q of [...s.world.pools, ...(s.world.hole ? [{ x: 0, y: 0, r: 4 }] : []), ...s.world.pillars]) { const d = Math.hypot(q.x - p.x, q.y - p.y) || 0.01; if (d < q.r + 1.6) { o.mx -= (q.x - p.x) / d * 2; o.my -= (q.y - p.y) / d * 2; } } return o;
 }
 if (process.argv[1]?.endsWith('missions.mjs')) for (const m of MISSIONS) {
   if (ONLY && !m.id.startsWith(ONLY)) continue; const R = [];

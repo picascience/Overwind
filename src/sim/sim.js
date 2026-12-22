@@ -40,7 +40,7 @@ export class Sim {
   join({ start = 'emeraude', unlocked = [], forge = {}, reve = null, miss = null, name = '' }) {
     const i = this.players.length, a = i / Math.max(1, this.np) * TAU, d = this.np > 1 ? 2.2 : 0; reve = start === 'reve' ? cleanReve(reve) || cleanReve({}) : null; const rs = reve ? reveStats(reve) : null, hp = 100 + 10 * (forge.hp || 0) + (rs ? rs.hp : 0);
     const c = this.me = { i, name: cleanName(name) || 'Joueur ' + (i + 1), reve, rs, miss: miss ? [...miss] : null, found: [], unlocked, forge, perks: {}, legs: {}, slots: [], active: 0, rerolls: 1 + (forge.reroll || 0), bigT: 0, turboT: 0, hitN: 0, dmgBy: {}, hitHour: false, links: [], down: false, out: false, rev: 0, kills: 0, saves: 0, falls: 0, link: 0, shT: 0, run: 0, lap: 0, sprT: 0, heat: 0, rings: 0, st: { dmg: 0, boss: 0, big: 0, took: 0, crit: 0, combo: 0, pick: 0, perf: 0, spec: 0 },
-      p: { x: d ? Math.cos(a) * d : 0, y: d ? Math.sin(a) * d : 0, vx: 0, vy: 0, a: -Math.PI / 2, r: 0.8, hp, max: hp, inv: 1, dashT: 0, dashCd: 0, dx: 0, dy: -1, form: null, formN: 0, flash: 0, trail: [], trT: 0, perf: 0, tp: 0 } };
+      p: { x: d ? Math.cos(a) * d : 0, y: (d ? Math.sin(a) * d : 0) + (this.world?.hole ? 13 : 0), vx: 0, vy: 0, a: -Math.PI / 2, r: 0.8, hp, max: hp, inv: 1, dashT: 0, dashCd: 0, dx: 0, dy: -1, form: null, formN: 0, flash: 0, trail: [], trT: 0, perf: 0, tp: 0 } };
     this.players.push(c); this.addWatch(start); return c;
   }
   // ------------------------------------------------------------ plusieurs joueurs
