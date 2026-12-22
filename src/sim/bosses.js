@@ -10,6 +10,23 @@ export function bossAI(s, e, dt, dx, dy, d, ang) {
   AI[e.type](s, e, dt, dx, dy, d, ang, rage);
 }
 const AI = {
+  // la Grande Chaîne : poursuit, s'enroule autour de toi, puis fonce
+  bc(s, e, dt, dx, dy, d, ang, rage) {
+    const v = e.spd * (rage ? 1.3 : 1), go = (a, k, sp) => { e.a = turn(e.a, a, Math.min(1, dt * k)); e.x += Math.cos(e.a) * sp * dt; e.y += Math.sin(e.a) * sp * dt; }; e.ph += dt * 4;
+    if (e.st === 0) { go(ang + Math.sin(e.ph * 0.6) * 0.9, 2.6, v); if (e.tt <= 0) { e.tt = rage ? 0.55 : 0.8; const L = s.enemies.filter(q => q.host === e), q = L[s.r(L.length) | 0]; if (q) { const b = Math.atan2(s.p.y - q.y, s.p.x - q.x); for (const o of [-0.16, 0.16]) s.bullet(q.x, q.y, b + o, 9.5, e.dmg * 0.6); s.emit('shoot', { x: q.x, y: q.y }); } } if (e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 2; e.st = e.k ? 2 : 1; e.t = e.k ? 0.9 : 4.6; e.n = rage ? 4 : 3; e.dir = Math.sin(e.a - ang) > 0 ? 1 : -1; if (e.k) s.emit('charge', { big: 1, x: e.x, y: e.y }); } }
+    else if (e.st === 1) { const R = 8.5, tx = d > R ? 0.55 : 1.9; go(ang + e.dir * tx, 6, v * 1.75); if (e.tt <= 0) { e.tt = rage ? 0.19 : 0.28; const L = s.enemies.filter(q => q.host === e), q = L[(e.i2 = ((e.i2 || 0) + 5)) % (L.length || 1)]; if (q) { s.bullet(q.x, q.y, Math.atan2(s.p.y - q.y, s.p.x - q.x), 7, e.dmg * 0.55); s.emit('shoot', { x: q.x, y: q.y }); } } if (e.t <= 0) { e.st = 0; e.t = 2.6; } }
+    else if (e.st === 2) { e.a = turn(e.a, ang, Math.min(1, dt * 8)); if (e.t <= 0) { e.st = 3; e.t = 1.5; } }
+    else { e.x += Math.cos(e.a) * 27 * dt; e.y += Math.sin(e.a) * 27 * dt; if (Math.hypot(e.x, e.y) > ARENA_R - e.r - 0.2 || e.t <= 0) { const l = Math.min(1, (ARENA_R - e.r - 0.4) / Math.hypot(e.x, e.y)); e.x *= l; e.y *= l; s.emit('impact', { x: e.x, y: e.y }); ring(s, e, rage ? 14 : 9, 8, s.r(1)); if (--e.n > 0) { e.st = 2; e.t = 0.5; } else { e.st = 0; e.t = 3.2; } } }
+  },
+  // le Marteau-Pilon : saute, écrase, et fait pleuvoir les marteaux
+  bf(s, e, dt, dx, dy, d, ang, rage) {
+    e.ph += dt * 2; if (e.st < 2) e.a = turn(e.a, ang, Math.min(1, dt * 4));
+    if (e.st === 0) { e.z = 0; if (d > 4) { e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt; } if (e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 3; e.n = e.k === 0 ? (rage ? 4 : 3) : e.k === 1 ? (rage ? 16 : 11) : 1; e.st = e.k === 0 ? 1 : e.k === 1 ? 3 : 4; e.t = e.k === 0 ? 0.35 : 0.3; if (e.k === 2) { e.sa = ang; const n = rage ? 5 : 3; for (let i = 0; i < n; i++) s.haz.push({ k: 'sector', x: e.x, y: e.y, r: 24, a: ang + i / n * TAU, ha: 0.3, t: 0, warn: 1.25, life: 1, dmg: e.dmg }); if (rage) for (let i = 0; i < n; i++) s.haz.push({ k: 'sector', x: e.x, y: e.y, r: 24, a: ang + (i + 0.5) / n * TAU, ha: 0.3, t: -0.8, warn: 1.25, life: 1, dmg: e.dmg }); e.t = rage ? 2.6 : 1.9; } } }
+    else if (e.st === 1) { if (e.t <= 0) { const q = Math.min(d, 15); e.x0 = e.x; e.y0 = e.y; e.x1 = e.x + dx / d * q + s.p.vx * 0.35; e.y1 = e.y + dy / d * q + s.p.vy * 0.35; const l = Math.hypot(e.x1, e.y1); if (l > 26) { e.x1 *= 26 / l; e.y1 *= 26 / l; } e.st = 2; e.T = e.t = rage ? 0.75 : 0.95; s.haz.push({ k: 'blast', x: e.x1, y: e.y1, r: 5.4, t: 0, warn: e.T, life: 1, dmg: e.dmg }); s.emit('charge', { big: 1, x: e.x, y: e.y }); } }
+    else if (e.st === 2) { const k = 1 - Math.max(0, e.t) / e.T; e.x = e.x0 + (e.x1 - e.x0) * k; e.y = e.y0 + (e.y1 - e.y0) * k; e.z = Math.sin(k * Math.PI) * 9; if (e.t <= 0) { e.z = 0; s.emit('impact', { x: e.x, y: e.y }); s.emit('slam', { x: e.x, y: e.y, r: 6, a: 0, ha: 3.14 }); ring(s, e, rage ? 20 : 13, 8.5, s.r(1)); if (--e.n > 0) { e.st = 1; e.t = 0.32; } else { e.st = 0; e.t = 1.9; } } }
+    else if (e.st === 3) { if (e.t <= 0) { const p = s.p, a = s.r(TAU), q = e.n % 3 ? s.r(2, 9) : 0; s.haz.push({ k: 'blast', fx: 'marteau', x: p.x + p.vx * 0.4 + Math.cos(a) * q, y: p.y + p.vy * 0.4 + Math.sin(a) * q, r: 3.4, t: 0, warn: 1, life: 1, dmg: e.dmg * 0.9 }); e.t = rage ? 0.17 : 0.26; if (--e.n <= 0) { e.st = 0; e.t = 2; } } }
+    else if (e.t <= 0) { e.st = 0; e.t = 1.4; }
+  },
   // la Grande Horloge : ne bouge pas, sonne, appelle du renfort, puis repart
   horloge(s, e, dt, dx, dy, d, ang, rage) {
     e.a = -Math.PI / 2; e.ph += dt * (rage ? 4 : 2.6); e.left = (e.left ?? 26) - dt; if (e.left <= 0) { s.clockGo(e); return; }

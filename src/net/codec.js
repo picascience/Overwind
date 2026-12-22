@@ -3,7 +3,7 @@ import { WATCHES, COMPLICATIONS, BONUS, ENEMIES } from '../sim/data.js';
 const TAU = Math.PI * 2;
 export const WID = [...WATCHES.map(w => w.id), 'reve'];
 const CX = ['', ...Object.keys(COMPLICATIONS)], BO = ['', ...Object.keys(BONUS)], EN = Object.keys(ENEMIES), FO = ['', 'ball', 'tesla', 'comet'];
-const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'];
+const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'], FX = ['', 'geyser', 'marteau', 'glace', 'meteore', 'obus'];
 
 class IO {
   constructor(buf, w) { this.b = buf; this.d = new DataView(buf); this.o = 0; this.w = w; }
@@ -35,7 +35,7 @@ function describe(io, s) {
   s.shots = io.list(s.shots, 230, q => { q.id = io.u16(q.id); q.k = io.en(q.k, SH); q.q = io.u8(q.q); q.x = io.pos(q.x); q.y = io.pos(q.y); q.vx = io.sx(q.vx, 2.5); q.vy = io.sx(q.vy, 2.5); q.a = io.ang(q.a); q.r = io.fx(q.r, 40); q.t = io.fx(q.t, 60); q.life = io.fx(q.life, 60); });
   s.ebul = io.list(s.ebul, 200, b => { b.id = io.u16(b.id); b.x = io.pos(b.x); b.y = io.pos(b.y); b.vx = io.sx(b.vx, 4); b.vy = io.sx(b.vy, 4); [b.mine] = io.bits(b.mine); });
   s.zones = io.list(s.zones, 140, z => { z.id = io.u16(z.id); z.k = io.en(z.k, ZO); z.q = io.u8(z.q); z.x = io.pos(z.x); z.y = io.pos(z.y); z.r = io.fx(z.r, 7); z.rmax = io.fx(z.rmax, 7); z.a = io.ang(z.a); z.t = io.fx(z.t, 25); z.life = io.fx(Math.max(0, z.life || 0), 25); z.n = io.u8(z.n); z.len = io.fx(z.len, 10); const [b, d] = io.bits(z.big, z.delay > 0); if (!io.w) { z.big = b; z.delay = d ? 1 : 0; } });
-  s.haz = io.list(s.haz, 80, h => { h.k = io.en(h.k, HA); h.x = io.pos(h.x); h.y = io.pos(h.y); h.r = io.fx(h.r, 10); h.a = io.ang(h.a); h.ha = io.fx(h.ha, 100); h.len = io.fx(h.len, 4); h.w = io.fx(h.w, 50); h.t = io.fx(h.t, 50); h.warn = io.fx(h.warn, 50); h.spin = io.sx(h.spin, 50); [h.hand] = io.bits(h.hand); });
+  s.haz = io.list(s.haz, 80, h => { h.k = io.en(h.k, HA); h.fx = io.en(h.fx || '', FX); h.x = io.pos(h.x); h.y = io.pos(h.y); h.r = io.fx(h.r, 10); h.a = io.ang(h.a); h.ha = io.fx(h.ha, 100); h.len = io.fx(h.len, 4); h.w = io.fx(h.w, 50); h.t = io.fx(h.t, 50); h.warn = io.fx(h.warn, 50); h.spin = io.sx(h.spin, 50); [h.hand] = io.bits(h.hand); });
   const [full] = io.bits(io.w ? s.sendPicks : 0); if (full) s.picks = io.list(s.picks, 250, k => { k.id = io.u16(k.id); k.k = io.en(k.k, PK); k.x = io.pos(k.x); k.y = io.pos(k.y); if (k.k === 'bonus') k.v = io.en(k.v, BO); else k.v = io.u8(k.v); });
   return s;
 }

@@ -3,7 +3,7 @@
 import { cleanReve, cleanName } from '../sim/reve.js';
 import { WATCHES } from '../sim/data.js';
 import { WID } from './codec.js';
-export const PROTO = 2; const PRE = 'overwind-salon-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const PROTO = 3; const PRE = 'overwind-salon-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const newCode = () => [...crypto.getRandomValues(new Uint32Array(5))].map(n => ABC[n % ABC.length]).join('');
 export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 export function cleanProfile(q = {}) {

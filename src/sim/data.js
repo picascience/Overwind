@@ -184,10 +184,18 @@ export const ENEMIES = {
   quartz: { name: 'Quartz',   hp: 34,  spd: 2.4, r: 0.85, dmg: 9,  xp: 3 },
   glass:  { name: 'Sablier',  hp: 60,  spd: 1.8, r: 0.95, dmg: 8,  xp: 4 },
   pile:   { name: 'Pile',     hp: 10,  spd: 0,   r: 0.8,  dmg: 0,  xp: 0 },
+  lunette: { name: 'Lunette blindée', hp: 62, spd: 3.1, r: 1.05, dmg: 13, xp: 4 },
+  maillon: { name: 'Chaînette', hp: 34,  spd: 6.2, r: 0.62, dmg: 9,  xp: 1 },
+  viseur: { name: 'Viseur',   hp: 48,  spd: 2.6, r: 0.8,  dmg: 14, xp: 4 },
+  nid:    { name: 'Gigogne',  hp: 46,  spd: 3.4, r: 1.15, dmg: 11, xp: 3 },
+  mortier: { name: 'Mortier', hp: 80,  spd: 1.7, r: 1.05, dmg: 14, xp: 5 },
+  maille: { name: 'Maille',   hp: 9999, spd: 8, r: 1.15, dmg: 12, xp: 0 },
   barrel: { name: 'Barillet', hp: 150, spd: 2.3, r: 1.4,  dmg: 17, xp: 6 },
   horloge: { name: 'La Grande Horloge', hp: 850, spd: 0, r: 2, dmg: 15, xp: 14, boss: 1 },
   b3:  { name: 'Le Grand Rouage',    hp: 2300, spd: 3.2, r: 2.7, dmg: 18, xp: 30, boss: 1 },
   b6:  { name: 'Le Balancier',       hp: 6800, spd: 3.0, r: 2.3, dmg: 18, xp: 40, boss: 1 },
+  bc:  { name: 'La Grande Chaîne',   hp: 15000, spd: 9.2, r: 1.7, dmg: 14, xp: 40, boss: 1 },
+  bf:  { name: 'Le Marteau-Pilon',   hp: 12500, spd: 3.4, r: 2.5, dmg: 21, xp: 45, boss: 1 },
   b9:  { name: 'Le Cristal Maître',  hp: 14000, spd: 0,   r: 2.4, dmg: 18, xp: 50, boss: 1 },
   b12: { name: 'Le Grand Mouvement', hp: 34000, spd: 0,  r: 3.6, dmg: 20, xp: 60, boss: 1 },
 };
@@ -198,6 +206,7 @@ export function spawnTable(h) {
   return [
     ['gear', 10], ['spring', h >= 2 ? 5 : 0], ['pin', h >= 3 ? 4 : 0], ['alarm', h >= 4 ? 3.5 : 0],
     ['quartz', h >= 5 ? 3.2 : h === 2 ? 1 : 0], ['barrel', h >= 6 ? 1.6 + h * 0.08 : 0], ['glass', h >= 7 ? 1.1 : 0],
+    ['nid', h >= 3 ? 1.7 : 0], ['maillon', h >= 4 ? 0.75 : 0], ['lunette', h >= 5 ? 1.7 : 0], ['viseur', h >= 6 ? 1.3 : 0], ['mortier', h >= 8 ? 1.1 : 0],
   ];
 }
 
@@ -244,6 +253,11 @@ export const MARKS = [
   { id: 'envers', name: 'À contresens', desc: 'Passe la VI avec l’Antihoraire au poignet', r: 30 },
   { id: 'chrono', name: 'Tour d’honneur', desc: 'Reste 40 secondes sans être touché avec la Chrono', r: 30 },
   { id: 'match', name: 'Montre du match', desc: 'Sois le plus utile d’une partie en ligne', r: 30 },
+  { id: 'bc', name: 'Maillon faible', desc: 'Brise la Grande Chaîne', r: 40 },
+  { id: 'bf', name: 'Sur l’enclume', desc: 'Arrête le Marteau-Pilon', r: 40 },
+  { id: 'rail', name: 'Grand huit', desc: 'Percute 60 ennemis sur les rails dans une partie', r: 30 },
+  { id: 'legende', name: 'Entrée dans la légende', desc: 'Porte 3 pièces légendaires en même temps', r: 50 },
+  { id: 'etoiles', name: 'Constellation', desc: 'Gagne 40 étoiles dans l’aventure', r: 100 },
   { id: 'combos', name: 'Tout s’emboîte', desc: 'Découvre tous les combos', r: 80 },
 ];
 

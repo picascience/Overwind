@@ -6,11 +6,32 @@ Jeu d'action 3D dans le navigateur, sur PC et téléphone. **Tes armes sont des 
 
 **Jouer : https://picascience.github.io/Overwind/**
 
-L'arène est un cadran géant. Tu tiens douze heures de 40 secondes, avec un boss à III, VI, IX et XII. Tu portes jusqu'à quatre montres : celle que tu choisis, et les autres qui tournent autour de toi en tirant toutes seules.
+L'arène est un cadran géant. Traverse cinq mondes en 25 missions, ou tiens douze heures de 40 secondes avec un boss à III, VI, IX et XII. Tu portes jusqu'à quatre montres : celle que tu choisis, et les autres qui tournent autour de toi en tirant toutes seules.
 
 ![La Vibrante sonne](docs/jeu-1.jpg)
 
 ![L’Émeraude, l’Étoilée et la Vibrante](docs/montres.jpg)
+
+## L'aventure : 5 mondes, 25 missions
+
+| Monde | Ce qui change |
+|---|---|
+| **Le Cadran** | Deux rails font le tour : esquive dessus, tu files et tu percutes tout |
+| **L'Abysse** | Un courant emporte tout le monde, des geysers jaillissent. Boss : la Grande Chaîne |
+| **La Forge** | Métal fondu au sol et marteaux qui tombent, sur les ennemis aussi. Boss : le Marteau-Pilon |
+| **Le Givre** | Le sol glisse, les stalactites gèlent ce qu'elles touchent |
+| **L'Orbite** | Un trou noir au centre, des météores et des portails |
+
+Chaque mission donne jusqu'à trois étoiles. Il y a des courses, des sièges, des mouvements à protéger et des boss. Chaque monde se joue aussi en partie libre, seul ou à plusieurs.
+
+![L'Abysse](docs/monde-abysse.jpg)
+![La Forge](docs/monde-forge.jpg)
+![Le Givre](docs/monde-givre.jpg)
+![L'Orbite](docs/monde-orbite.jpg)
+
+**14 pièces légendaires** changent les règles d'une partie : pouvoirs qui partent deux fois, dégâts doublés contre une solidité coupée en deux, rails sans pause… Chaque boss en offre une au choix.
+
+**Carrière** : grades, trois contrats par jour, sillages à débloquer et maîtrise de chaque montre, du bronze au diamant.
 
 ## Les 18 montres
 
@@ -39,7 +60,7 @@ L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies 
 
 Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 13 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
 
-Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 22 poinçons (défis) rapportent des rubis.
+Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 27 poinçons (défis) rapportent des rubis.
 
 ![La couronne géante](docs/jeu-2.jpg)
 ![La nuit phosphorescente](docs/jeu-3.jpg)
@@ -90,4 +111,5 @@ npm install
 npm run dev      # http://localhost:5188
 npm run build    # version à publier dans dist/
 npm test         # parties jouées par des robots
+node tools/missions.mjs   # les robots jouent l'aventure
 ```

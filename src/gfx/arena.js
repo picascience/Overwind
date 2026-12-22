@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { TAU, at, lathe, gear, merge, box, cyl } from './geo.js';
 import { ARENA_R, ROMAN } from '../sim/data.js';
+import { WORLDS } from '../sim/worlds.js';
 export const THEMES = [
   { a: '#0fa862', b: '#033a22', line: '#c9ffe2', glow: '#35e08a', metal: '#c9d2da', fog: '#04120c' },
   { a: '#1c62c8', b: '#061c4a', line: '#cfe6ff', glow: '#5aa8ff', metal: '#d5dbe4', fog: '#030917' },
@@ -12,14 +13,18 @@ const HOLES = [[0, 13.5, 5.2], [-13.2, -3.5, 3.4], [12.6, -6, 2.8]];
 export class Arena {
   constructor() {
     const g = this.group = new THREE.Group();
-    this.u = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uL: { value: new THREE.Color() }, uG: { value: new THREE.Color() }, uH: { value: 1 }, uM: { value: 0 }, uP: { value: new THREE.Vector4() }, uPC: { value: new THREE.Color() }, uFl: { value: 0 }, uN: { value: 0 }, uStop: { value: 0 } };
+    this.u = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uL: { value: new THREE.Color() }, uG: { value: new THREE.Color() }, uH: { value: 1 }, uM: { value: 0 }, uP: { value: new THREE.Vector4() }, uPC: { value: new THREE.Color() }, uFl: { value: 0 }, uN: { value: 0 }, uStop: { value: 0 }, uW: { value: 0 }, uPool: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, -1)) } }; this.w = WORLDS[0];
     const holes = HOLES.map(h => `vec3(${h.map(v => v.toFixed(2)).join(',')})`);
     const fm = this.fm = new THREE.MeshStandardMaterial({ metalness: 0.35, roughness: 0.62, envMapIntensity: 0.4 });
     fm.onBeforeCompile = s => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; uniform float uT,uH,uM,uFl,uN,uStop; uniform vec3 uA,uB,uL,uG,uPC; uniform vec4 uP;
+        varying vec3 vW; uniform float uT,uH,uM,uFl,uN,uStop; uniform vec3 uA,uB,uL,uG,uPC; uniform vec4 uP; uniform float uW; uniform vec3 uPool[4];
+        vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+        float vor(vec2 x,float t){ vec2 n=floor(x),f=fract(x); float a=9.,b=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 o=h2(n+g); o=.5+.38*sin(t+6.28*o); float d=length(g+o-f); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return b-a; }
+        float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i).x,h2(i+vec2(1,0)).x,f.x),mix(h2(i+vec2(0,1)).x,h2(i+vec2(1,1)).x,f.x),f.y); }
+        float fbm(vec2 p){ return vn(p)*.5+vn(p*2.1+3.)*.27+vn(p*4.3+7.)*.15+vn(p*8.7)*.08; }
         float fh(float n){ return fract(sin(n)*43758.5453); }
         float sb(vec2 p,vec2 a,vec2 b,float w){ vec2 q=p-a,d=b-a; float h=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-w; }
         vec2 dr(float a){ return vec2(sin(a),-cos(a)); }
@@ -38,6 +43,12 @@ export class Arena {
         float band=step(27.,r)*step(r,28.2); L+=(1.-smoothstep(.03,.07,m60))*band; L+=(1.-smoothstep(.12,.17,m12))*step(26.2,r)*step(r,28.2);
         ${holes.map(h => `{ float d=length(p-${h}.xy)-${h}.z; L+=ln(d-.55,.04); base*=.55+.45*smoothstep(0.,1.6,d); }`).join('\n')}
         diffuseColor.rgb=mix(base,uL*.6,clamp(L,0.,1.)*.6); diffuseColor.rgb*=1.-.68*uN; emi+=uG*clamp(L,0.,1.)*uN*1.3; // la nuit, les traits deviennent phosphorescents
+        // la matière de chaque monde
+        if(uW>.5&&uW<1.5){ float c1=vor(p*.33+vec2(uT*.12,0.),uT*.7),c2=vor(p*.47-vec2(0.,uT*.1),uT*.9); float ca=pow(1.-smoothstep(0.,.3,c1),2.)*.6+pow(1.-smoothstep(0.,.22,c2),2.)*.45; emi+=uG*ca*.3*(1.-.5*uN); diffuseColor.rgb*=.75+.4*fbm(p*.4); }
+        else if(uW>1.5&&uW<2.5){ float n=fbm(p*.55); diffuseColor.rgb*=.45+.95*n; float cr=vor(p*.26+fbm(p*.5)*.9,1.7); float hot=(1.-smoothstep(0.,.045,cr))*smoothstep(.42,.62,fbm(p*.13+2.)); emi+=mix(vec3(1.,.16,.02),vec3(1.,.6,.15),hot)*hot*(1.1+.5*sin(uT*1.4+r)); emi+=vec3(1.,.2,.03)*(1.-smoothstep(0.,.3,cr))*smoothstep(.42,.62,fbm(p*.13+2.))*.14;
+          for(int i=0;i<4;i++){ vec3 q=uPool[i]; if(q.z<0.) continue; float d=length(p-q.xy)-q.z; if(d<0.){ float f=fbm(p*.9+vec2(uT*.22,uT*.13)+fbm(p*1.4-uT*.16)*1.6); vec3 lv=mix(vec3(.9,.09,.01),vec3(1.,.74,.2),smoothstep(.34,.72,f)); emi=lv*(1.1+1.4*smoothstep(.45,.75,f))*smoothstep(0.,-.35,d); diffuseColor.rgb=vec3(.02); } else emi+=vec3(1.,.28,.05)*exp(-d*1.1)*.5; } }
+        else if(uW>2.5&&uW<3.5){ float n=fbm(p*.5); float cr=vor(p*.2+n*.5,.6),c2=vor(p*.62,2.1); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.44,.66),.4+.3*n); diffuseColor.rgb*=.42+.34*smoothstep(.0,.07,cr); emi+=vec3(.55,.85,1.)*(1.-smoothstep(0.,.035,cr))*.34+vec3(.5,.8,1.)*(1.-smoothstep(0.,.03,c2))*.09; float sn=smoothstep(.56,.74,fbm(p*.28+5.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.55,.7),sn*.7); emi+=vec3(1.)*step(.9965,h2(floor(p*9.)).x)*(.5+.5*sin(uT*3.+p.x*5.))*.9; }
+        else if(uW>3.5){ float n=fbm(p*.16+vec2(uT*.012,0.)),n2=fbm(p*.3-vec2(0.,uT*.016)+4.); diffuseColor.rgb*=.35; emi+=mix(vec3(.2,.07,.62),vec3(.85,.2,.62),n2)*pow(n,2.)*.62; for(float k=1.;k<3.;k++){ vec2 g=p*(1.6+k*1.7),c=floor(g); vec2 o=h2(c+k*17.); float s=step(.8,h2(c+k*31.).y); emi+=vec3(.9,.92,1.)*s*smoothstep(.13,.0,length(fract(g)-.2-.6*o))*(.5+.5*sin(uT*(1.+3.*o.x)+o.y*30.)); } float gr=ln(fract(r/3.)*3.-1.5,.015); emi+=uG*gr*.1; }
         // progression : l'arc des heures écoulées s'allume
         float prog=(uH-1.+uM)/12.; float arc=step(28.55,r)*step(r,29.35); float on=step(a01,prog); emi+=uG*arc*(on*1.5+.05)*(.8+.2*sin(a01*400.)); 
         // aiguilles géantes incrustées
@@ -75,7 +86,8 @@ export class Arena {
     const plate = new THREE.Mesh(new THREE.CircleGeometry(30, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#14171c', metalness: 0.8, roughness: 0.55 })); plate.position.y = -3.4; g.add(plate);
     this.cur = 0; this.mix = 1; this.set(0);
   }
-  set(i) { this.from = this.now || THEMES[i]; this.to = THEMES[i % 4]; this.mix = this.now ? 0 : 1; this.apply(); }
+  world(w) { this.w = w; this.now = null; this.u.uW.value = w.i; this.u.uPool.value.forEach((v, i) => { const q = w.pools[i]; q ? v.set(q.x, q.y, q.r) : v.set(0, 0, -1); }); this.set(0); }
+  set(i) { const L = this.w.themes; this.from = this.now || L[i % L.length]; this.to = L[i % L.length]; this.mix = this.now ? 0 : 1; this.apply(); }
   apply() {
     const m = this.mix, c = k => new THREE.Color(this.from[k]).lerp(new THREE.Color(this.to[k]), m); this.u.uA.value.copy(c('a')); this.u.uB.value.copy(c('b')); this.u.uL.value.copy(c('line')); this.u.uG.value.copy(c('glow')); this.mt.color.copy(c('metal')); this.mt2.color.copy(c('metal')); this.num.material.color.copy(c('metal')); this.num.material.emissive.copy(c('line')); this.fog = c('fog'); if (m >= 1) this.now = this.to;
   }
