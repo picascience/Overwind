@@ -235,3 +235,4 @@ img{-webkit-user-drag:none;pointer-events:none}
 @media (orientation:landscape) and (max-height:520px){.big2 .btn.big,.big2 .btn.big:first-child{padding:9px 22px;font-size:17px}}
 .mai{display:inline-flex;align-items:center;gap:10px;background:rgba(255,120,70,.16)!important;color:#ffc0a4!important}.st3.mx .on,.big3.mx .hit{color:#ff7d4d;filter:drop-shadow(0 0 7px #ff5a2a)}.mxt{color:#ff8a5c;font-weight:600}
 @media (max-width:900px){.mai{padding:11px 18px;font-size:16px}}
+@media (orientation:landscape) and (min-height:521px) and (max-width:1120px){.big2{flex-wrap:wrap;max-width:46vw;gap:8px 10px;margin-bottom:10px}.big2 .btn.big{margin:0;padding:12px 24px;font-size:19px}.title .tag{max-width:21em}}

@@ -4,7 +4,7 @@ const TAU = Math.PI * 2;
 // kit : montres prêtées pour la mission (la tienne vient en premier). lv : cartes à choisir au départ. ch : défi de la troisième étoile.
 const M = (w, i, o) => ({ id: w + i, w, i, lv: 1, kit: [], ...o });
 export const MISSIONS = [
-  M('cadran', 1, { name: 'Premier tic-tac', kind: 'casse', n: 50, h: 1, lv: 0, ch: ['time', 50], txt: 'Mets 50 machines en pièces.' }),
+  M('cadran', 1, { name: 'Premier tic-tac', kind: 'casse', n: 60, h: 2, lv: 0, kit: ['tourbillon2'], ch: ['time', 50], txt: 'Mets 60 machines en pièces.' }),
   M('cadran', 2, { name: 'Sur les rails', kind: 'course', n: 9, t: 20, add: 2.6, h: 2, lv: 1, ch: ['left', 14], txt: 'Attrape 9 rouages d’or avant la fin du chrono. Esquive sur un rail pour foncer.' }),
   M('cadran', 3, { name: 'Remonte la machine', kind: 'zones', n: 4, h: 3, lv: 2, kit: ['tourbillon2'], ch: ['time', 48], txt: 'Reste dans les 4 cercles pour les remonter.' }),
   M('cadran', 4, { name: 'Jour de paye', kind: 'elite', n: 5, h: 4, lv: 3, kit: ['detonante2'], ch: ['streak', 80], txt: 'Arrête 5 mécanismes dorés.' }),
