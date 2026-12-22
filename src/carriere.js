@@ -1,7 +1,7 @@
 // Carrière : grade, contrats du jour, sillages et maîtrise des montres. Tout reste sur l'appareil.
 import { save, persist } from './save.js'; import { W } from './sim/data.js'; import { TRAILS } from './gfx/view.js'; import { MISSIONS } from './sim/missions.js';
 const NAMES = ['Apprenti', 'Compagnon', 'Rhabilleur', 'Régleur', 'Horloger', 'Maître horloger', 'Grand maître', 'Légende de l’établi'];
-export const need = l => 100 + l * 40;
+export const need = l => 120 + l * 60;
 export const grade = () => { let l = 1, x = save.xp; while (x >= need(l)) { x -= need(l); l++; } return { l, x, n: need(l), name: NAMES[Math.min(NAMES.length - 1, Math.floor((l - 1) / 4))] }; };
 export const TRAIL_L = [['aucun', 'Aucun', 1], ['or', 'Limaille d’or', 2], ['glace', 'Givre', 4], ['lave', 'Métal fondu', 6], ['abysse', 'Grands fonds', 9], ['rose', 'Or rose', 12], ['foudre', 'Foudre', 15], ['nuit', 'Nuit étoilée', 19], ['arc', 'Émail grand feu', 24]];
 export const starCount = w => MISSIONS.filter(m => !w || m.w === w).reduce((a, m) => a + (save.stars[m.id] || []).filter(Boolean).length, 0);
@@ -15,7 +15,7 @@ export function contracts() {
   const d = dayKey(); if (save.ctr?.d !== d) { const L = [...POOL.keys()], o = []; let q = d; while (o.length < 3) { q = (q * 48271) % 2147483647; o.push(L.splice(q % L.length, 1)[0]); } save.ctr = { d, i: o, p: [0, 0, 0] }; persist(); }
   return save.ctr.i.map((i, j) => { const c = POOL[i]; return { txt: c[1], n: c[2], p: Math.min(c[2], save.ctr.p[j]), get: c[3], max: c[4], j, done: save.ctr.p[j] >= c[2] }; });
 }
-export const RANKS = [['Bronze', '#c98a45', 8e3], ['Argent', '#cfdbe6', 4e4], ['Or', '#ffd24a', 15e4], ['Saphir', '#5aa8ff', 5e5], ['Diamant', '#e6f8ff', 15e5]];
+export const RANKS = [['Bronze', '#c98a45', 2e4], ['Argent', '#cfdbe6', 1e5], ['Or', '#ffd24a', 4e5], ['Saphir', '#5aa8ff', 15e5], ['Diamant', '#e6f8ff', 5e6]];
 export const mastery = id => { const v = save.mast[id] || 0; let r = 0; while (r < 5 && v >= RANKS[r][2]) r++; return { v, r, rank: r ? RANKS[r - 1] : null, next: RANKS[r], k: r < 5 ? (v - (r ? RANKS[r - 1][2] : 0)) / (RANKS[r][2] - (r ? RANKS[r - 1][2] : 0)) : 1 }; };
 // fin de partie : tout ce qui monte. Renvoie de quoi l'afficher.
 export function reward(s, stars = 0) {
