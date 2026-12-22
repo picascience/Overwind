@@ -23,6 +23,8 @@ function mulberry(a) {
 // Tout ce qui appartient à un joueur vit dans sa fiche ; `me` désigne celui dont on s'occupe.
 // p, slots, perks… sont des raccourcis vers la fiche courante : le même code sert pour 1 ou 4 joueurs.
 const PER = ['p', 'slots', 'active', 'perks', 'forge', 'unlocked', 'rerolls', 'bigT', 'turboT', 'hitN', 'dmgBy', 'hitHour', 'starT', 'prT', 'links', 'legs'];
+// la pente : à partir de la IV, chaque heure ajoute de la solidité et des dégâts aux machines (facile, normal, difficile). Les missions de boss, déjà dures, y échappent
+export const RAMP = [[0, 0], [0.04, 0.07], [0.04, 0.07]];
 const NODUEL = new Set(['foudre', 'auto', 'casse', 'domino', 'rails', 'fantome']);
 const IDLE = { mx: 0, my: 0, aim: null, fire: true, swap: -1 };
 
@@ -214,9 +216,10 @@ export class Sim {
     const m = 1 + 0.3 * (h - 1) + 0.068 * (h - 1) ** 2 + (h > 12 ? (h - 12) * 0.9 : 0);
     const R = ARENA_R - d.r - 0.5, l = Math.hypot(x, y); if (l > R) { x *= R / l; y *= R / l; }
     const cx = d.boss || type === 'pile' ? null : this.cx, G = cx === 'geant' ? 1.55 : 1;
-    const hp = (d.boss ? d.hp * (type === 'horloge' ? m : h > 12 ? 1 + (h - 12) * 0.35 : 1) : d.hp * m * (elite ? 6 : 1) * (cx === 'geant' ? 2.3 : 1)) * (d.boss && this.ms?.bhp || 1) * this.dHp * (1 + (d.boss ? 1.05 : 0.6) * (this.np - 1));
+    const hp0 = (d.boss ? d.hp * (type === 'horloge' ? m : h > 12 ? 1 + (h - 12) * 0.35 : 1) : d.hp * m * (elite ? 6 : 1) * (cx === 'geant' ? 2.3 : 1)) * (d.boss && this.ms?.bhp || 1) * this.dHp * (1 + (d.boss ? 1.05 : 0.6) * (this.np - 1));
+    const up = this.duel ? 0 : Math.max(0, Math.min(h, 14) - 3) * (this.ms && (this.ms.kind === 'boss' || this.ms.kind === 'rush') ? 0 : this.ms ? (this.diff > 1 ? 1.5 : 2.2) : 1), RP = RAMP[this.diff], hp = hp0 * (1 + RP[0] * up);
     const e = {
-      id: this.uid++, type, x, y, kx: 0, ky: 0, r: d.r * (elite ? 1.45 : 1) * G, r0: d.r * (elite ? 1.45 : 1) * G, hp, max: hp, spd: d.spd * (1 + Math.min(h, 16) * 0.018), dmg: d.dmg * (1 + 0.075 * (h - 1)) * this.dDmg, xp: d.xp, boss: !!d.boss, elite,
+      id: this.uid++, type, x, y, kx: 0, ky: 0, r: d.r * (elite ? 1.45 : 1) * G, r0: d.r * (elite ? 1.45 : 1) * G, hp, max: hp, spd: d.spd * (1 + Math.min(h, 16) * 0.018), dmg: d.dmg * (1 + 0.075 * (h - 1)) * this.dDmg * (1 + RP[1] * up), xp: d.xp, boss: !!d.boss, elite,
       a: this.r(TAU), t: this.r(1), st: 0, st2: 0, ph: this.r(TAU), frozen: 0, sleep: 0, rust: 0, rustT: 0, tiny: 0, youth: 0, slow: 0, wet: 0, mark: 0, flash: 0, stored: 0, haste: 0, z: 0,
       trail: [], trT: 0, rew: 0, spawnT: delay, sp0: delay, flung: 0, bombs: [], frzCd: 0, shield: 0, dead: false,
     };

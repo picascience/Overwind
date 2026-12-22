@@ -1,6 +1,27 @@
-const KEY = 'overwind.v1';
+import { W } from './sim/data.js';
+const KEY = 'overwind.v1', BAK = KEY + '.bak', TAG = 'OVERWIND1.';
 const DEF = { rubis: 0, unlocked: ['emeraude', 'tourbillon', 'detonante', 'detective', 'retrograde', 'etoilee', 'vibrante', 'chrono', 'gousset', 'connectee', 'envers'], marks: {}, wear: 'emeraude', forge: {}, best: 0, bestHour: 0, wins: 0, runs: 0, combos: {}, daily: null, tips: {}, syn: {}, trio: {}, duel: { w: 0, l: 0, b: [0, 0, 0] }, sty: 0, parts: [], stars: {}, world: 'cadran', xp: 0, trail: 'aucun', ctr: null, mast: {}, reve: null, name: '', set: { vol: 0.8, vib: true, shake: 1, nums: true, q: 'auto', diff: 1, aim: 'souris' } };
-let d; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { d = {}; }
-export const save = { ...structuredClone(DEF), ...d, set: { ...DEF.set, ...(d.set || {}) } };
-for (const id of DEF.unlocked) if (!save.unlocked.includes(id)) save.unlocked.push(id); // montres offertes ajoutées après coup
-export const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
+const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v), kind = v => Array.isArray(v) ? 'liste' : typeof v;
+// un code peut venir de n'importe qui : rien de ce qui pourrait devenir du HTML ne passe
+const txt = s => s.replace(/[<>"&`]/g, '').slice(0, 200);
+function wash(v, n = 0) {
+  if (typeof v === 'string') return txt(v); if (typeof v === 'number') return Number.isFinite(v) ? v : 0; if (typeof v === 'boolean' || v === null) return v; if (typeof v !== 'object' || n > 6) return null;
+  if (Array.isArray(v)) return v.slice(0, 2000).map(q => wash(q, n + 1)); const o = {}; for (const k of Object.keys(v).slice(0, 2000)) if (k !== '__proto__') o[txt(k)] = wash(v[k], n + 1); return o;
+}
+// garde ce qui a la bonne forme, remplace le reste par la valeur de départ
+export function clean(d) {
+  if (!obj(d)) return null; d = wash(d); const fit = (a, b) => { const o = { ...b }; for (const k in a) if (!(k in b) || (b[k] === null ? a[k] === null || obj(a[k]) : kind(a[k]) === kind(b[k]) && a[k] !== null)) o[k] = a[k]; return o; };
+  const s = fit(d, structuredClone(DEF)); s.set = fit(s.set, DEF.set); s.duel = fit(s.duel, DEF.duel); s.set.diff = [0, 1, 2].includes(s.set.diff) ? s.set.diff : 1; s.set.vol = Math.min(1, Math.max(0, s.set.vol));
+  s.unlocked = [...new Set([...s.unlocked.filter(id => typeof id === 'string' && Object.hasOwn(W, id) && id !== 'reve'), ...DEF.unlocked])]; if (!Object.hasOwn(W, s.wear)) s.wear = 'emeraude'; return s;
+}
+const read = k => { try { return clean(JSON.parse(localStorage.getItem(k))); } catch { return null; } };
+const main = read(KEY); export const save = main || read(BAK) || clean({}); let locked = false;
+// la copie de secours est celle du dernier démarrage réussi
+if (main) try { localStorage.setItem(BAK, JSON.stringify(main)); } catch { }
+export const persist = () => { if (!locked) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
+// demande au navigateur de ne pas effacer la progression quand il manque de place
+export const keep = () => navigator.storage?.persist?.().catch(() => false);
+export const toCode = (s = save) => TAG + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function fromCode(t) { try { t = String(t).replace(/\s+/g, ''); if (!t.startsWith(TAG) || t.length > 4e5) return null; const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(TAG.length).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); return obj(o) && 'rubis' in o ? clean(o) : null; } catch { return null; } }
+// remplace tout, garde l'ancienne progression en secours ; la page doit être rechargée ensuite
+export function restore(s) { const old = JSON.stringify(save); localStorage.setItem(KEY, JSON.stringify(s)); locked = true; try { localStorage.setItem(KEY + '.avant', old); } catch { } }
