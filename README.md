@@ -22,7 +22,7 @@ L'arène est un cadran géant. Traverse cinq mondes en 25 missions, ou tiens dou
 | **Le Givre** | Le sol glisse, les stalactites gèlent ce qu'elles touchent |
 | **L'Orbite** | Un trou noir au centre, des météores et des portails |
 
-Chaque mission donne jusqu'à trois étoiles. Il y a des courses, des sièges, des mouvements à protéger et des boss. Chaque monde se joue aussi en partie libre, seul ou à plusieurs.
+Chaque mission donne jusqu'à trois étoiles. Une mission gagnée ouvre sa version Maître, plus dure, avec trois autres étoiles à prendre. Il y a des courses, des sièges, des mouvements à protéger et des boss. Chaque monde se joue aussi en partie libre, seul ou à plusieurs.
 
 ![L'Abysse](docs/monde-abysse.jpg)
 ![La Forge](docs/monde-forge.jpg)

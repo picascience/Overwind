@@ -233,3 +233,5 @@ img{-webkit-user-drag:none;pointer-events:none}
 @media (min-width:901px) and (min-height:521px){.big2 .btn.big{padding:15px 27px;font-size:20px}.big2 .btn.big:first-child{padding:15px 38px}.title .tag{max-width:26em}}
 @media (orientation:portrait) and (max-width:900px){.big2{flex-wrap:wrap;gap:8px;margin-bottom:8px}.big2 .btn.big{margin:0;padding:12px 8px;font-size:18px;white-space:nowrap}.big2 .btn.big:first-child{flex:1 0 100%;padding:15px;font-size:22px}.title .tag{display:none}.map{background:linear-gradient(0deg,rgba(3,6,8,.95) 0,rgba(3,6,8,.8) 50%,rgba(3,6,8,.12) 70%,rgba(3,6,8,0))}.wm{max-height:54vh}#hud.ms .hr{top:calc(56px + var(--st))}#hud.ms .hr b{font-size:30px}}
 @media (orientation:landscape) and (max-height:520px){.big2 .btn.big,.big2 .btn.big:first-child{padding:9px 22px;font-size:17px}}
+.mai{display:inline-flex;align-items:center;gap:10px;background:rgba(255,120,70,.16)!important;color:#ffc0a4!important}.st3.mx .on,.big3.mx .hit{color:#ff7d4d;filter:drop-shadow(0 0 7px #ff5a2a)}.mxt{color:#ff8a5c;font-weight:600}
+@media (max-width:900px){.mai{padding:11px 18px;font-size:16px}}

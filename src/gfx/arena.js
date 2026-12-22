@@ -10,6 +10,7 @@ export const THEMES = [
   { a: '#4a5563', b: '#0b0e13', line: '#ffe2a6', glow: '#ffc24a', metal: '#d9b468', fog: '#06070a' },
 ];
 const HOLES = [[0, 13.5, 5.2], [-13.2, -3.5, 3.4], [12.6, -6, 2.8]];
+const LITE = globalThis.matchMedia?.('(pointer:coarse)').matches; // sol allégé sur téléphone
 export class Arena {
   constructor() {
     const g = this.group = new THREE.Group();
@@ -24,7 +25,7 @@ export class Arena {
         vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
         float vor(vec2 x,float t){ vec2 n=floor(x),f=fract(x); float a=9.,b=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 o=h2(n+g); o=.5+.38*sin(t+6.28*o); float d=length(g+o-f); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return b-a; }
         float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i).x,h2(i+vec2(1,0)).x,f.x),mix(h2(i+vec2(0,1)).x,h2(i+vec2(1,1)).x,f.x),f.y); }
-        float fbm(vec2 p){ return vn(p)*.5+vn(p*2.1+3.)*.27+vn(p*4.3+7.)*.15+vn(p*8.7)*.08; }
+        float fbm(vec2 p){ ${LITE ? 'return vn(p)*.58+vn(p*2.1+3.)*.42;' : 'return vn(p)*.5+vn(p*2.1+3.)*.27+vn(p*4.3+7.)*.15+vn(p*8.7)*.08;'} }
         float fh(float n){ return fract(sin(n)*43758.5453); }
         float sb(vec2 p,vec2 a,vec2 b,float w){ vec2 q=p-a,d=b-a; float h=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-w; }
         vec2 dr(float a){ return vec2(sin(a),-cos(a)); }

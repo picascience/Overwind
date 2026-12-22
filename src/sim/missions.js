@@ -4,7 +4,7 @@ const TAU = Math.PI * 2;
 // kit : montres prêtées pour la mission (la tienne vient en premier). lv : cartes à choisir au départ. ch : défi de la troisième étoile.
 const M = (w, i, o) => ({ id: w + i, w, i, lv: 1, kit: [], ...o });
 export const MISSIONS = [
-  M('cadran', 1, { name: 'Premier tic-tac', kind: 'casse', n: 50, h: 1, lv: 1, ch: ['time', 50], txt: 'Mets 50 machines en pièces.' }),
+  M('cadran', 1, { name: 'Premier tic-tac', kind: 'casse', n: 50, h: 1, lv: 0, ch: ['time', 50], txt: 'Mets 50 machines en pièces.' }),
   M('cadran', 2, { name: 'Sur les rails', kind: 'course', n: 9, t: 20, add: 2.6, h: 2, lv: 1, ch: ['left', 14], txt: 'Attrape 9 rouages d’or avant la fin du chrono. Esquive sur un rail pour foncer.' }),
   M('cadran', 3, { name: 'Remonte la machine', kind: 'zones', n: 4, h: 3, lv: 2, kit: ['tourbillon2'], ch: ['time', 48], txt: 'Reste dans les 4 cercles pour les remonter.' }),
   M('cadran', 4, { name: 'Jour de paye', kind: 'elite', n: 5, h: 4, lv: 3, kit: ['detonante2'], ch: ['streak', 80], txt: 'Arrête 5 mécanismes dorés.' }),
@@ -15,14 +15,14 @@ export const MISSIONS = [
   M('abysse', 4, { name: 'Pression maximale', kind: 'casse', n: 200, h: 6, lv: 5, kit: ['retrograde3', 'abyssale2'], ch: ['time', 80], txt: 'Mets 200 machines en pièces.' }),
   M('abysse', 5, { name: 'La Grande Chaîne', kind: 'boss', boss: 'bc', bhp: 2, h: 6, lv: 5, kit: ['solaire4', 'tourbillon3'], ch: ['time', 85], txt: 'Brise la Grande Chaîne.' }),
   M('forge', 1, { name: 'Coup de chaud', kind: 'casse', n: 160, h: 6, lv: 5, kit: ['detonante3'], ch: ['time', 75], txt: 'Mets 160 machines en pièces. Attire-les sous les marteaux.' }),
-  M('forge', 2, { name: 'Quatre soufflets', kind: 'zones', n: 5, h: 6, lv: 5, kit: ['patine3', 'tourbillon3'], ch: ['time', 65], txt: 'Remonte 5 soufflets sans fondre.' }),
+  M('forge', 2, { name: 'Les soufflets', kind: 'zones', n: 5, h: 6, lv: 5, kit: ['patine3', 'tourbillon3'], ch: ['time', 65], txt: 'Remonte 5 soufflets sans fondre.' }),
   M('forge', 3, { name: 'L’or en fusion', kind: 'elite', n: 8, h: 7, lv: 6, kit: ['detective4', 'gousset3'], ch: ['time', 85], txt: 'Arrête 8 mécanismes dorés.' }),
   M('forge', 4, { name: 'Le creuset', kind: 'garde', t: 90, h: 7, lv: 6, kit: ['vibrante4', 'medaillee3'], ch: ['core', 70], txt: 'Protège le mouvement pendant 90 secondes.' }),
   M('forge', 5, { name: 'Le Marteau-Pilon', kind: 'boss', boss: 'bf', bhp: 2.4, h: 8, lv: 6, kit: ['emeraude4', 'etoilee4'], ch: ['time', 85], txt: 'Arrête le Marteau-Pilon.' }),
   M('givre', 1, { name: 'Patinage', kind: 'course', n: 14, t: 20, add: 2.4, h: 7, lv: 5, kit: ['chrono4'], ch: ['left', 12], txt: '14 rouages d’or, sur la glace.' }),
   M('givre', 2, { name: 'La nuit polaire', kind: 'tenir', t: 90, h: 8, lv: 6, kit: ['solaire4', 'emeraude3'], cx: 'nuit', ch: ['streak', 200], txt: 'Tiens 90 secondes dans le noir.' }),
   M('givre', 3, { name: 'Bris de glace', kind: 'casse', n: 280, h: 8, lv: 7, kit: ['emeraude5', 'detonante4'], ch: ['time', 95], txt: 'Mets 280 machines en pièces.' }),
-  M('givre', 4, { name: 'Six foyers', kind: 'zones', n: 6, h: 9, lv: 7, kit: ['jouvence4', 'vibrante4'], ch: ['time', 80], txt: 'Rallume les 6 foyers.' }),
+  M('givre', 4, { name: 'Les foyers', kind: 'zones', n: 6, h: 9, lv: 7, kit: ['jouvence4', 'vibrante4'], ch: ['time', 80], txt: 'Rallume les 6 foyers.' }),
   M('givre', 5, { name: 'Le Cristal Maître', kind: 'boss', boss: 'b9', bhp: 1.25, h: 9, lv: 8, kit: ['detonante5', 'agent4'], ch: ['time', 95], txt: 'Fais voler le Cristal Maître en éclats.' }),
   M('orbite', 1, { name: 'Décollage', kind: 'elite', n: 10, h: 9, lv: 7, kit: ['connectee5', 'abyssale4'], ch: ['time', 100], txt: 'Arrête 10 mécanismes dorés. Le trou noir est ton ami.' }),
   M('orbite', 2, { name: 'Porte à porte', kind: 'course', n: 16, t: 20, add: 2.3, h: 9, lv: 6, kit: ['chrono5'], ch: ['left', 11], txt: '16 rouages d’or. Prends les portails.' }),
@@ -30,6 +30,8 @@ export const MISSIONS = [
   M('orbite', 4, { name: 'La collection complète', kind: 'rush', list: ['b3', 'bc', 'bf', 'b9'], h: 9, lv: 9, kit: ['solaire5', 'detonante4'], ch: ['time', 260], txt: 'Quatre boss, à la suite.' }),
   M('orbite', 5, { name: 'Minuit', kind: 'boss', boss: 'b12', bhp: 1.05, h: 11, lv: 10, kit: ['tourbillon5', 'emeraude5'], ch: ['time', 170], txt: 'Arrête le Grand Mouvement.' }),
 ];
+// version Maître : la même mission, en plus dur
+export const master = m => ({ ...m, ...(m.kind === 'boss' ? { bhp: (m.bhp || 1) * 0.86 } : {}), ...(['casse', 'zones', 'elite', 'course'].includes(m.kind) ? { n: Math.round(m.n * 1.35) } : {}), ...(m.kind === 'course' ? { t: 17, add: m.add * 0.84 } : m.t ? { t: Math.round(m.t * 1.3) } : {}), ch: m.ch[0] === 'time' && !['boss', 'rush'].includes(m.kind) ? ['time', Math.round(m.ch[1] * 1.3)] : m.ch[0] === 'left' ? ['left', m.ch[1] - 4] : m.ch, txt: m.txt.replace(new RegExp('\\b' + (m.kind === 'tenir' || m.kind === 'garde' ? m.t : m.n) + '\\b'), v => Math.round(v * (m.t && m.kind !== 'course' ? 1.3 : 1.35))) });
 export const MD = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
 export const chTxt = ([k, v]) => ({ time: `En moins de ${v >= 60 ? Math.floor(v / 60) + ' min ' + (v % 60 ? String(v % 60).padStart(2, '0') : '') : v + ' s'}`.trim(), left: `Finis avec ${v} s d’avance`, streak: `${v} mécanismes à la suite`, hp: `Garde ${v} % de solidité`, core: `Garde le mouvement à ${v} %` })[k];
 export const starsOf = s => { const m = s.ms, p = s.players[s.local].p, hp = p.hp / p.max * 100, [k, v] = m.ch; return [true, s.rewinds > 0, k === 'time' ? s.clock <= v : k === 'left' ? m.left >= v : k === 'streak' ? s.bestStreak >= v : k === 'hp' ? hp >= v : m.core.hp / m.core.max * 100 >= v]; };
