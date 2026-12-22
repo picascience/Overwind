@@ -3,7 +3,7 @@ import { WATCHES, COMPLICATIONS, BONUS, ENEMIES } from '../sim/data.js';
 const TAU = Math.PI * 2;
 export const WID = [...WATCHES.map(w => w.id), 'reve'];
 const CX = ['', ...Object.keys(COMPLICATIONS)], BO = ['', ...Object.keys(BONUS)], EN = Object.keys(ENEMIES), FO = ['', 'ball', 'tesla', 'comet'];
-const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'], FX = ['', 'geyser', 'marteau', 'glace', 'meteore', 'obus'];
+const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part', 'coffre'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'], FX = ['', 'geyser', 'marteau', 'glace', 'meteore', 'obus'];
 
 class IO {
   constructor(buf, w) { this.b = buf; this.d = new DataView(buf); this.o = 0; this.w = w; }
@@ -30,7 +30,7 @@ function describe(io, s) {
   s.enemies = io.list(s.enemies, 200, e => {
     e.id = io.u16(e.id); e.type = io.en(e.type, EN); e.x = io.pos(e.x); e.y = io.pos(e.y); e.z = io.fx(e.z, 20); e.r = io.fx(e.r, 45); e.a = io.ang(e.a); e.ph = io.ang(e.ph); const h = io.u8(e.hp / e.max * 255); if (!io.w) { e.max = 1000; e.hp = h / 255 * 1000; }
     e.t = io.fx(Math.max(0, e.t || 0), 60); e.st = io.u8(e.st); e.st2 = io.fx(Math.max(0, e.st2 || 0), 100); e.spawnT = io.fx(Math.max(0, e.spawnT || 0), 60); e.sp0 = io.fx(e.sp0, 60); e.rust = io.fx(e.rust, 40); e.frozen = io.fx(Math.max(0, e.frozen), 50); e.flash = io.fx(e.flash, 200); const k = io.fx(e.stored > 0 ? Math.min(1, e.stored / Math.max(40, e.hp)) : 0, 255); if (!io.w) e.stored = k * Math.max(40, e.hp);
-    const a = io.bits(e.elite, e.boss, e.tiny > 0, e.sleep > 0, e.stun > 0, e.flung > 0, e.mark > 0, e.wet > 0), b = io.bits(e.bombs?.length); if (!io.w) { [e.elite, e.boss] = a; e.tiny = +a[2]; e.sleep = +a[3]; e.stun = +a[4]; e.flung = +a[5]; e.mark = +a[6]; e.wet = +a[7]; e.bombs = b[0] ? [1] : []; }
+    const a = io.bits(e.elite, e.boss, e.tiny > 0, e.sleep > 0, e.stun > 0, e.flung > 0, e.mark > 0, e.wet > 0), b = io.bits(e.bombs?.length, e.brk > 0); if (!io.w) { e.brk = b[1] ? 2 : 0; [e.elite, e.boss] = a; e.tiny = +a[2]; e.sleep = +a[3]; e.stun = +a[4]; e.flung = +a[5]; e.mark = +a[6]; e.wet = +a[7]; e.bombs = b[0] ? [1] : []; }
   });
   s.shots = io.list(s.shots, 230, q => { q.id = io.u16(q.id); q.k = io.en(q.k, SH); q.q = io.u8(q.q); q.x = io.pos(q.x); q.y = io.pos(q.y); q.vx = io.sx(q.vx, 2.5); q.vy = io.sx(q.vy, 2.5); q.a = io.ang(q.a); q.r = io.fx(q.r, 40); q.t = io.fx(q.t, 60); q.life = io.fx(q.life, 60); });
   s.ebul = io.list(s.ebul, 200, b => { b.id = io.u16(b.id); b.x = io.pos(b.x); b.y = io.pos(b.y); b.vx = io.sx(b.vx, 4); b.vy = io.sx(b.vy, 4); [b.mine] = io.bits(b.mine); });

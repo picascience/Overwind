@@ -232,6 +232,8 @@ export const STREAKS = [[25, 'Bien remonté'], [60, 'Bien huilé'], [120, 'Haute
 
 // ---------------------------------------------------------------- POINÇONS (défis à vie, rapportent des rubis)
 export const MARKS = [
+  { id: 'demonte', name: 'Tournevis rapide', desc: 'Réussis 5 démontages à la suite', r: 25 },
+  { id: 'coffre', name: 'Au millimètre', desc: 'Arrête l’aiguille d’un coffre dans la zone dorée', r: 20 },
   { id: 'elite', name: 'Première pièce rare', desc: 'Détruis un ennemi doré', r: 10 },
   { id: 'b3', name: 'Trois heures pile', desc: 'Arrête le Grand Rouage', r: 15 },
   { id: 'b6', name: 'Six heures pile', desc: 'Arrête le Balancier', r: 25 },

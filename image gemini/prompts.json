@@ -1,0 +1,268 @@
+[
+  {
+    "rang": 1,
+    "fichier": "fond-cadran.png",
+    "format": "1:1",
+    "taille_min": 2048,
+    "prompt": "Seen from directly above, looking straight down (perfect top-down view, no horizon): the inside of a colossal mechanical watch, endless layers of dark brass and steel gears sinking into deep emerald-green darkness, thin shafts of green light, fine floating dust. The whole image stays dark and slightly out of focus so that bright objects placed on top remain readable, evenly composed from edge to edge with no central subject. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "fond-abysse.png",
+    "format": "1:1",
+    "taille_min": 2048,
+    "prompt": "Seen from directly above, looking straight down (perfect top-down view, no horizon): a sunken colossal clockwork machine at the bottom of a deep ocean trench, dark teal water, volumetric turquoise light rays, soft bubbles, corroded bronze gears fading into blackness. The whole image stays dark and slightly out of focus so that bright objects placed on top remain readable, evenly composed from edge to edge with no central subject. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "fond-forge.png",
+    "format": "1:1",
+    "taille_min": 2048,
+    "prompt": "Seen from directly above, looking straight down (perfect top-down view, no horizon): a gigantic volcanic foundry far below, dark iron gears and pipes, narrow rivers of glowing molten metal, embers and smoke, orange light rising from the depths. The whole image stays dark and slightly out of focus so that bright objects placed on top remain readable, evenly composed from edge to edge with no central subject. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "fond-givre.png",
+    "format": "1:1",
+    "taille_min": 2048,
+    "prompt": "Seen from directly above, looking straight down (perfect top-down view, no horizon): a frozen abyss, colossal steel gears trapped in dark blue ice, deep crevasses with pale cyan glow, frost crystals, cold mist. The whole image stays dark and slightly out of focus so that bright objects placed on top remain readable, evenly composed from edge to edge with no central subject. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "fond-orbite.png",
+    "format": "1:1",
+    "taille_min": 2048,
+    "prompt": "Seen from directly above, looking straight down (perfect top-down view, no horizon): deep outer space with a violet and magenta nebula, colossal broken brass clockwork rings drifting far below, countless tiny distant stars, dark centre. The whole image stays dark and slightly out of focus so that bright objects placed on top remain readable, evenly composed from edge to edge with no central subject. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "carte-cadran.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Wide epic key art, three-quarter aerial view of a circular arena made of a giant emerald green watch dial with polished steel rails, enormous steel hands, open windows showing golden gears, floating above a dark clockwork abyss, green rim light. The main subject sits in the right two thirds, the left third is calm and dark to leave space for a menu. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "carte-abysse.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Wide epic key art, three-quarter aerial view of a circular arena made of a giant deep blue diving watch dial resting under the sea, geysers of glowing bubbles, turquoise caustic light, heavy bronze columns, distant dark water. The main subject sits in the right two thirds, the left third is calm and dark to leave space for a menu. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "carte-forge.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Wide epic key art, three-quarter aerial view of a circular arena made of a giant blackened steel watch dial inside a volcanic foundry, pools of molten metal, colossal steam hammers striking, showers of orange sparks. The main subject sits in the right two thirds, the left third is calm and dark to leave space for a menu. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "carte-givre.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Wide epic key art, three-quarter aerial view of a circular arena made of a giant frozen watch dial, tall blue ice crystals growing between steel gears, falling icicles, drifting snow, pale aurora light. The main subject sits in the right two thirds, the left third is calm and dark to leave space for a menu. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 1,
+    "fichier": "carte-orbite.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Wide epic key art, three-quarter aerial view of a circular arena made of a giant violet watch dial floating in space around a small black hole with a golden accretion disc, glowing circular portals, meteors streaking past. The main subject sits in the right two thirds, the left third is calm and dark to leave space for a menu. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-b3.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: a titanic rust-red steel gear wheel standing upright and rolling forward, bright silver inner gear, molten orange glowing hub, sparks flying from its teeth. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-b6.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: a towering tripod machine of brass and steel carrying a huge swinging golden pendulum disc, orange glowing core at the top. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-bc.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: a gigantic mechanical chain of heavy steel links coiling through the air, ending in a plain heavy industrial steel shackle and hook with an orange glowing hinge bolt, purely mechanical hardware, the chain must not look like a snake, no head, no jaws, no teeth, no eyes, no creature shape. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-bf.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: a monstrous industrial power hammer of black iron and copper, glowing red-hot rings around its piston, steam, a crushed glowing anvil below. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-b9.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: a master quartz crystal, huge faceted glowing pink crystal floating inside spinning steel and gold gyroscope rings, smaller crystals orbiting around it. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-b12.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: the grand movement, an immense stack of rotating golden and steel gears like the heart of a colossal watch, a blinding orange sphere of energy at its centre, electric arcs. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "boss-horloge.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Boss reveal splash art, low heroic angle: an antique mahogany grandfather clock, gigantic and imposing, golden pendulum, shining brass weights, ivory dial with only simple bar markers, golden shockwaves of sound around it. The machine fills the right half of the image, the left half fades to almost pure black smoke for a title. A machine only, without anything resembling a face. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "coffre.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: an ornate closed watchmaker treasure chest made of brushed steel and gold, its front is a round watch crown to wind, golden light leaking from the seams. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 2,
+    "fichier": "couverture.png",
+    "format": "16:9",
+    "taille_min": 1920,
+    "prompt": "Cinematic hero image: a beautiful steel wristwatch with an emerald green sunray dial hovering in mid-air like a weapon, unleashing a circular green shockwave that shatters dozens of attacking mechanical gears, golden sparks, slow-motion debris, dark clockwork cathedral in the background. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-double.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: two interlocked golden winding crowns glowing violet. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-foudre.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a steel gear struck by a violet lightning bolt. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-fantome.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a translucent ghostly violet watch hand leaving a trail of light. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-auto.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a golden automatic winding rotor spinning with emerald green energy. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-verre.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: an extremely thin curved sapphire watch glass with a glowing crack. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-casse.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a solid gold watchmaker screwdriver with sparks. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-gravite.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a dense dark metal sphere bending rings of violet light around it. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-satellites.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: four small golden gears orbiting a glowing violet core. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-domino.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a row of small steel gears toppling like dominoes, the last one exploding in orange light. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-seconde.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a red-hot second hand on a cracked dial without any markings. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-cage.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a protective golden cage of springs around a glowing ruby. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-tension.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a tightly coiled blue steel mainspring crackling with electricity. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-rails.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a polished steel rail loop with a golden wheel racing on it leaving sparks. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "legende-zero.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Single centred object, three-quarter view, isolated on a pure black #000000 background, soft rim light, nothing else in the image, the object fills 80% of the frame: a steel gear frozen inside a perfect pale blue ice crystal. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "sol-cadran.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Seamless tileable texture, perfectly flat top-down orthographic view, uniform even lighting without shadows or vignette, neutral mid-grey tones: fine sunray-brushed watch dial metal with very subtle engraved guilloche waves. The left and right edges match, and the top and bottom edges match. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "sol-abysse.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Seamless tileable texture, perfectly flat top-down orthographic view, uniform even lighting without shadows or vignette, neutral mid-grey tones: dark sea-worn bronze plate with fine scratches and light mineral deposits. The left and right edges match, and the top and bottom edges match. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "sol-forge.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Seamless tileable texture, perfectly flat top-down orthographic view, uniform even lighting without shadows or vignette, neutral mid-grey tones: cooled volcanic crust and scorched iron plate with fine cracks. The left and right edges match, and the top and bottom edges match. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "sol-givre.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Seamless tileable texture, perfectly flat top-down orthographic view, uniform even lighting without shadows or vignette, neutral mid-grey tones: thick frosted ice over brushed steel with thin fractures and scattered snow. The left and right edges match, and the top and bottom edges match. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  },
+  {
+    "rang": 3,
+    "fichier": "sol-orbite.png",
+    "format": "1:1",
+    "taille_min": 1024,
+    "prompt": "Seamless tileable texture, perfectly flat top-down orthographic view, uniform even lighting without shadows or vignette, neutral mid-grey tones: dark anodised titanium panels with tiny engraved technical lines and micro scratches. The left and right edges match, and the top and bottom edges match. Premium AAA video game art, stylised realism, physically based polished metal, crisp micro details, dramatic cinematic lighting, deep rich colours, very sharp, high contrast. Strict rules: no people, no animals, no faces, no eyes, no hands, no statues, no living creature of any kind, no text, no letters, no numbers, no logo, no brand, no watermark, no religious symbol, no border, no frame."
+  }
+]

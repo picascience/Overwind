@@ -1,5 +1,5 @@
 // Hors-ligne : la page d'abord depuis le réseau, le reste depuis le cache.
-const C = 'overwind-4';
+const C = 'overwind-5';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './manifest.webmanifest', './icon.svg', './icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('overwind-') && n !== C).map(n => caches.delete(n)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {

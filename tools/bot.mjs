@@ -3,7 +3,7 @@
 import { Sim } from '../src/sim/sim.js';
 import { WATCHES } from '../src/sim/data.js';
 import { SLOT, allParts } from '../src/sim/reve.js';
-const N = +(process.argv[2] || 24), SK = +(process.argv[3] || 0.7), ONLY = process.argv[4] === '-' ? null : process.argv[4], DIFF = +(process.argv[5] ?? 1), POOL = process.argv[6], NP = +(process.env.NP || 1);
+const N = +(process.argv[2] || 24), SK = +(process.argv[3] || 0.7), ONLY = process.argv[4] === '-' ? null : process.argv[4], DIFF = +(process.argv[5] ?? 1), POOL = process.argv[6], NP = +(process.env.NP || 1), OFF = +(process.env.OFF || 0);
 const RV = process.env.REVE ? Object.fromEntries(process.env.REVE.split(',').map((f, i) => [SLOT[i], f])) : null;
 const all = WATCHES.map(w => w.id), DT = 1 / 60; const res = [], dmg = {}, starts = {};
 export function brain(s, c, skill, f, m) { // champ de potentiel
@@ -23,6 +23,8 @@ export function brain(s, c, skill, f, m) { // champ de potentiel
     }
     m.mx = bx; m.my = by; m.worst = bs;
   }
+  // le robot démonte ce qui est ouvert et à portée d'élan
+  if (p.dashCd <= 0.4 && m.worst < 22) { let e = null, d = 6 + skill * 7; for (const q of s.enemies) if (q.brk > 0 && q.brk < 3) { const l = Math.hypot(q.x - p.x, q.y - p.y); if (l < d) { d = l; e = q; } } if (e && f % 100 < skill * 100) { return { mx: (e.x - p.x) / d, my: (e.y - p.y) / d, aim: null, fire: true, dash: d < 6.3, special: false, over: false, swap: -1 }; } }
   return { mx: m.mx, my: m.my, aim: null, fire: true, dash: m.worst > 14 && f % 7 === 0, special: s.enemies.length > 7 || !!s.boss, over: s.enemies.length > 14 || (!!s.boss), swap: f % 240 === 0 ? (c.active + 1) % c.slots.length : -1 };
 }
 const RANK = { evo: -1, new: 0, up: 1, perk: 2, heal: 3 };
@@ -32,6 +34,7 @@ export function play(seed, start, skill, unlocked = all, forge = {}) {
   for (let f = 0; f < 60 * 60 * 16; f++) {
     s.step(DT, s.players.map((c, i) => brain(s, c, skill, f, M[i])));
     if (s.pendingLevels > 0) { for (const c of s.players) autoPick(s, c.i); s.pendingLevels--; }
+    while (s.chests > 0) { s.chests--; s.openChest(s.r() < skill * 0.6 ? 3 : 2); }
     for (const e of s.ev) if (e.t === 'hour') hrs.push([e.h, Math.round(s.time), Math.round(s.p.hp), s.lvl]);
     s.ev.length = 0; if (s.dead || s.won) break;
     for (const c of s.players) if (!Number.isFinite(c.p.x + c.p.hp)) throw new Error('NaN');
@@ -40,9 +43,9 @@ export function play(seed, start, skill, unlocked = all, forge = {}) {
 }
 if (process.argv[1]?.endsWith('bot.mjs')) {
   const t0 = performance.now(); let fr = 0;
-  for (let i = 0; i < N; i++) { const st = ONLY || all[i % all.length]; const { s, hrs } = play(i * 77 + 5, st, SK, POOL ? POOL.split(',') : all); fr += s.time * 60; res.push(s); (starts[st] ||= []).push(s.won ? 13 : s.hour); for (const c of s.players) for (const k in c.dmgBy) { (dmg[k] ||= []).push(c.dmgBy[k] / s.time); } if (i < 2) console.log(st, hrs.map(h => h.join('/')).join('  ')); }
+  for (let i = 0; i < N; i++) { const st = ONLY || all[(i + OFF) % all.length]; const { s, hrs } = play((i + OFF) * 77 + 5, st, SK, POOL ? POOL.split(',') : all); fr += s.time * 60; res.push(s); (starts[st] ||= []).push(s.won ? 13 : s.hour); for (const c of s.players) for (const k in c.dmgBy) { (dmg[k] ||= []).push(c.dmgBy[k] / s.time); } if (i < 2) console.log(st, hrs.map(h => h.join('/')).join('  ')); }
   const av = a => a.reduce((x, y) => x + y, 0) / a.length;
-  console.log('heure moy', av(res.map(s => s.hour)).toFixed(1), 'victoires', res.filter(s => s.won).length + '/' + N, 'durée', av(res.map(s => s.time)).toFixed(0), 'niv', av(res.map(s => s.lvl)).toFixed(1), 'kills', av(res.map(s => s.kills)).toFixed(0), 'rubis', av(res.map(s => s.rubis)).toFixed(0), 'pièces', av(res.map(s => s.players[0].found.length)).toFixed(1), 'esq.parf', av(res.map(s => s.perfects)).toFixed(1), 'chutes', av(res.map(s => s.players.reduce((a, c) => a + c.falls, 0))).toFixed(1), 'remontés', av(res.map(s => s.wound)).toFixed(1), 'µs/frame', ((performance.now() - t0) * 1000 / fr).toFixed(0));
+  console.log('heure moy', av(res.map(s => s.hour)).toFixed(1), 'victoires', res.filter(s => s.won).length + '/' + N, 'durée', av(res.map(s => s.time)).toFixed(0), 'niv', av(res.map(s => s.lvl)).toFixed(1), 'kills', av(res.map(s => s.kills)).toFixed(0), 'rubis', av(res.map(s => s.rubis)).toFixed(0), 'pièces', av(res.map(s => s.players[0].found.length)).toFixed(1), 'esq.parf', av(res.map(s => s.perfects)).toFixed(1), 'chutes', av(res.map(s => s.players.reduce((a, c) => a + c.falls, 0))).toFixed(1), 'démontages', av(res.map(s => s.fins)).toFixed(1), 'remontés', av(res.map(s => s.wound)).toFixed(1), 'µs/frame', ((performance.now() - t0) * 1000 / fr).toFixed(0));
   console.log('heures', res.map(s => s.won ? 'W' : s.hour).join(' '));
   console.log('départ', Object.entries(starts).map(([k, v]) => k + ':' + av(v).toFixed(1)).join(' '));
   console.log('dps', Object.entries(dmg).map(([k, v]) => k + ':' + av(v).toFixed(0)).join(' '));

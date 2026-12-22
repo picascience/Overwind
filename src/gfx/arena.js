@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TAU, at, lathe, gear, merge, box, cyl } from './geo.js';
 import { ARENA_R, ROMAN } from '../sim/data.js';
-import { WORLDS } from '../sim/worlds.js';
+import { WORLDS } from '../sim/worlds.js'; import { Gouffre } from './gouffre.js'; import { artTex, blank } from './art.js';
 export const THEMES = [
   { a: '#0fa862', b: '#033a22', line: '#c9ffe2', glow: '#35e08a', metal: '#c9d2da', fog: '#04120c' },
   { a: '#1c62c8', b: '#061c4a', line: '#cfe6ff', glow: '#5aa8ff', metal: '#d5dbe4', fog: '#030917' },
@@ -14,14 +14,14 @@ const LITE = globalThis.matchMedia?.('(pointer:coarse)').matches; // sol allég�
 export class Arena {
   constructor() {
     const g = this.group = new THREE.Group();
-    this.u = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uL: { value: new THREE.Color() }, uG: { value: new THREE.Color() }, uH: { value: 1 }, uM: { value: 0 }, uP: { value: new THREE.Vector4() }, uPC: { value: new THREE.Color() }, uFl: { value: 0 }, uN: { value: 0 }, uStop: { value: 0 }, uW: { value: 0 }, uPool: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, -1)) } }; this.w = WORLDS[0];
+    this.u = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uL: { value: new THREE.Color() }, uG: { value: new THREE.Color() }, uH: { value: 1 }, uM: { value: 0 }, uP: { value: new THREE.Vector4() }, uPC: { value: new THREE.Color() }, uFl: { value: 0 }, uN: { value: 0 }, uStop: { value: 0 }, uW: { value: 0 }, uSol: { value: blank }, uSolK: { value: 0 }, uPool: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, -1)) } }; this.w = WORLDS[0];
     const holes = HOLES.map(h => `vec3(${h.map(v => v.toFixed(2)).join(',')})`);
     const fm = this.fm = new THREE.MeshStandardMaterial({ metalness: 0.35, roughness: 0.62, envMapIntensity: 0.4 });
     fm.onBeforeCompile = s => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; uniform float uT,uH,uM,uFl,uN,uStop; uniform vec3 uA,uB,uL,uG,uPC; uniform vec4 uP; uniform float uW; uniform vec3 uPool[4];
+        varying vec3 vW; uniform float uT,uH,uM,uFl,uN,uStop; uniform vec3 uA,uB,uL,uG,uPC; uniform vec4 uP; uniform float uW,uSolK; uniform sampler2D uSol; uniform vec3 uPool[4];
         vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
         float vor(vec2 x,float t){ vec2 n=floor(x),f=fract(x); float a=9.,b=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 o=h2(n+g); o=.5+.38*sin(t+6.28*o); float d=length(g+o-f); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return b-a; }
         float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i).x,h2(i+vec2(1,0)).x,f.x),mix(h2(i+vec2(0,1)).x,h2(i+vec2(1,1)).x,f.x),f.y); }
@@ -37,6 +37,7 @@ export class Arena {
         float an=atan(p.x,-p.y); float a01=fract(an/6.2831853+1.); vec3 base=mix(uA,uB,smoothstep(1.,30.,r));
         float f=a01*900.; float st=mix(fh(floor(f)),fh(floor(f)+1.),fract(f)); float st2=fh(floor(a01*2600.)); st=mix(.5,st,smoothstep(1.,9.,r)); st2=mix(.5,st2,smoothstep(8.,22.,r));
         base*=(.62+.36*st+.16*st2)*.5;
+        if(uSolK>.001){ float sl=dot(texture2D(uSol,p*.085).rgb,vec3(.3,.59,.11)); base*=mix(1.,clamp(.45+1.25*sl,.4,1.7),uSolK); }
         // guilloché central
         float gu=sin(r*7.+sin(an*24.)*1.2); float cen=smoothstep(8.6,8.4,r); base=mix(base,uA*.55*(.75+.35*gu*smoothstep(1.,4.,r)),cen*.75);
         float L=0.; L+=ln(r-8.5,.05)+ln(r-24.6,.035)+ln(r-28.4,.05)*.8;
@@ -72,9 +73,10 @@ export class Arena {
     const nt = new THREE.CanvasTexture(cv); nt.anisotropy = 8; const pl = []; for (let i = 0; i < 12; i++) { const q = new THREE.PlaneGeometry(4.6, 4.6); const uv = q.attributes.uv; for (let k = 0; k < 4; k++) uv.setXY(k, (uv.getX(k) + i % 4) / 4, 1 - (Math.floor(i / 4) + 1 - uv.getY(k)) / 3); q.rotateX(-Math.PI / 2); const a = i / 12 * TAU; pl.push(at(q, Math.sin(a) * 22.2, 0.03, -Math.cos(a) * 22.2, 0, i > 3 && i < 9 ? -a + Math.PI : -a, 0)); }
     this.num = new THREE.Mesh(merge(pl), new THREE.MeshStandardMaterial({ alphaMap: nt, transparent: true, metalness: 0.6, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, emissive: '#ffffff', emissiveIntensity: 0.04 })); g.add(this.num);
     // lunette cannelée tout autour
-    const mt = this.mt = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.24, envMapIntensity: 1.1 }); const pos = []; const N = 360; const v = (r, i, y) => { const a = i / N * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
-    for (let i = 0; i < N; i++) { const o = k => (k % 2 ? 0.35 : 0); const A = v(31.6 + o(i) * 0.4, i, 1.1 + o(i)), B = v(31.6 + o(i + 1) * 0.4, i + 1, 1.1 + o(i + 1)), a = v(35.5 + o(i), i, -0.6 + o(i)), b = v(35.5 + o(i + 1), i + 1, -0.6 + o(i + 1)); pos.push(...A, ...B, ...a, ...B, ...b, ...a); }
-    const fl = new THREE.BufferGeometry(); fl.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fl.computeVertexNormals(); const fmm = mt.clone(); fmm.flatShading = true; this.mt2 = fmm; g.add(new THREE.Mesh(fl, fmm)); const wall = new THREE.Mesh(lathe([[ARENA_R, 0], [30.35, 0.75], [30.8, 1.15], [31.6, 1.15]], 160), mt); g.add(wall);
+    const mt = this.mt = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.24, envMapIntensity: 1.1 }); const pos = []; const N = 288; const v = (r, i, y) => { const a = i / N * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+    // lunette cannelée : les cannelures s'effacent aux deux bords, qui restent parfaitement ronds
+    const prof = [[31.95, 1.2, 0], [32.35, 1.12, 1], [35.0, 0.02, 1], [35.35, -0.16, 0]]; for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) { const p = (q, j) => v(prof[q][0], j, prof[q][1] + (j % 2 ? 0.3 * prof[q][2] : 0)); const A = p(k, i), B = p(k, i + 1), a = p(k + 1, i), b = p(k + 1, i + 1); pos.push(...A, ...B, ...a, ...B, ...b, ...a); }
+    g.add(new THREE.Mesh(lathe([[35.3, -0.16], [35.5, -0.1], [35.9, -0.12], [36.1, -0.4], [36.1, -2.6]], 200), mt)); const fl = new THREE.BufferGeometry(); fl.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fl.computeVertexNormals(); const fmm = mt.clone(); fmm.flatShading = true; this.mt2 = fmm; g.add(new THREE.Mesh(fl, fmm)); const wall = new THREE.Mesh(lathe([[ARENA_R, 0], [30.35, 0.75], [30.8, 1.2], [31.97, 1.2]], 200), mt); g.add(wall);
     // cœurs ouverts
     const glass = new THREE.MeshStandardMaterial({ color: '#1a222b', metalness: 1, roughness: 0.05, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.35 }); const rims = [], gl = [];
     for (const [hx, hz, hr] of HOLES) { rims.push(at(lathe([[hr, -0.8], [hr, 0.05], [hr + 0.12, 0.1], [hr + 0.34, 0.1], [hr + 0.42, 0.02]], 72), hx, 0, hz)); gl.push(new THREE.CircleGeometry(hr, 48).rotateX(-Math.PI / 2).translate(hx, 0.02, hz)); }
@@ -85,14 +87,14 @@ export class Arena {
     add(4.3, 40, -2.2, -1.6, 12.2, 0.22, brass); add(2.5, 24, 3.4, -1.2, 15.6, -0.38, steel); add(1.6, 16, 2.6, -2.4, 10.6, 0.6, brass); add(3.2, 30, -13.8, -1.5, -5, -0.3, brass); add(1.6, 16, -11.4, -1.1, -1.6, 0.6, steel); add(2.7, 26, 13.6, -1.4, -6.6, 0.35, steel); add(1.3, 14, 11, -1, -4.2, -0.72, brass);
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3, R = 46 + (i % 3) * 7; add(9 + (i % 3) * 3.5, 36 + (i % 3) * 12, Math.cos(a) * R, -9 - (i % 2) * 6, Math.sin(a) * R, (i % 2 ? 1 : -1) * 0.07, i % 2 ? brass : steel, { depth: 0.09, bevel: 0.12 }); }
     const plate = new THREE.Mesh(new THREE.CircleGeometry(30, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#14171c', metalness: 0.8, roughness: 0.55 })); plate.position.y = -3.4; g.add(plate);
-    this.cur = 0; this.mix = 1; this.set(0);
+    this.gf = new Gouffre(this.u); g.add(this.gf.mesh); this.cur = 0; this.mix = 1; this.set(0);
   }
-  world(w) { this.w = w; this.now = null; this.u.uW.value = w.i; this.u.uPool.value.forEach((v, i) => { const q = w.pools[i]; q ? v.set(q.x, q.y, q.r) : v.set(0, 0, -1); }); this.set(0); }
+  world(w) { this.w = w; this.now = null; this.gf.world(w.id); this.u.uSolK.value = 0; artTex('sol-' + w.id, t => { if (this.w === w) { this.u.uSol.value = t; this.u.uSolK.value = 0.8; } }); this.u.uW.value = w.i; this.u.uPool.value.forEach((v, i) => { const q = w.pools[i]; q ? v.set(q.x, q.y, q.r) : v.set(0, 0, -1); }); this.set(0); }
   set(i) { const L = this.w.themes; this.from = this.now || L[i % L.length]; this.to = L[i % L.length]; this.mix = this.now ? 0 : 1; this.apply(); }
   apply() {
     const m = this.mix, c = k => new THREE.Color(this.from[k]).lerp(new THREE.Color(this.to[k]), m); this.u.uA.value.copy(c('a')); this.u.uB.value.copy(c('b')); this.u.uL.value.copy(c('line')); this.u.uG.value.copy(c('glow')); this.mt.color.copy(c('metal')); this.mt2.color.copy(c('metal')); this.num.material.color.copy(c('metal')); this.num.material.emissive.copy(c('line')); this.fog = c('fog'); if (m >= 1) this.now = this.to;
   }
   // ambiance de l'heure : nuit phosphorescente, sol huilé
   mood(night, oil) { this.u.uN.value = night; this.num.material.emissiveIntensity = 0.04 + night * 1.5; this.fm.roughness = 0.62 - oil * 0.34; this.fm.metalness = 0.35 + oil * 0.35; this.fm.envMapIntensity = 0.4 + oil * 0.5; }
-  update(dt, t, stopped) { if (this.mix < 1) { this.mix = Math.min(1, this.mix + dt * 0.5); this.apply(); } if (!stopped) { this.u.uT.value += dt; for (const [q, s] of this.gears) q.rotation.y += s * dt; } this.u.uFl.value *= Math.exp(-dt * 4); }
+  update(dt, t, stopped) { this.gf.update(dt, this.fog); if (this.mix < 1) { this.mix = Math.min(1, this.mix + dt * 0.5); this.apply(); } if (!stopped) { this.u.uT.value += dt; for (const [q, s] of this.gears) q.rotation.y += s * dt; } this.u.uFl.value *= Math.exp(-dt * 4); }
 }

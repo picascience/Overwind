@@ -16,16 +16,18 @@ export class Post {
     this.up = mat(`varying vec2 v; uniform sampler2D t; uniform vec2 px; uniform float k; void main(){ vec3 c=vec3(0.); c+=texture2D(t,v+px*vec2(-2.,0.)).rgb+texture2D(t,v+px*vec2(2.,0.)).rgb+texture2D(t,v+px*vec2(0.,2.)).rgb+texture2D(t,v+px*vec2(0.,-2.)).rgb; c+=2.*(texture2D(t,v+px*vec2(-1.,1.)).rgb+texture2D(t,v+px).rgb+texture2D(t,v+px*vec2(1.,-1.)).rgb+texture2D(t,v+px*vec2(-1.,-1.)).rgb); gl_FragColor=vec4(c/12.*k,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } });
     this.up.blending = THREE.CustomBlending; this.up.blendSrc = THREE.OneFactor; this.up.blendDst = THREE.OneFactor; this.up.transparent = true;
     const shocks = [0, 1, 2, 3].map(() => new THREE.Vector4());
-    this.u = { t: { value: null }, b: { value: null }, time: { value: 0 }, asp: { value: 1 }, bloom: { value: 0.75 }, ab: { value: 0 }, stop: { value: 0 }, stopC: { value: new THREE.Vector3(0.5, 0.5, 0) }, tint: { value: new THREE.Color('#35e08a') }, rew: { value: 0 }, hurt: { value: 0 }, fade: { value: 0 }, expo: { value: 1 }, sh: { value: shocks }, fev: { value: 0 }, beat: { value: 0 }, fevC: { value: new THREE.Color('#ffd24a') } };
-    this.comp = mat(`varying vec2 v; uniform sampler2D t,b; uniform float time,asp,bloom,ab,stop,rew,hurt,fade,expo,fev,beat; uniform vec3 stopC,tint,fevC; uniform vec4 sh[4];
+    this.u = { t: { value: null }, b: { value: null }, time: { value: 0 }, asp: { value: 1 }, bloom: { value: 0.75 }, ab: { value: 0 }, stop: { value: 0 }, stopC: { value: new THREE.Vector3(0.5, 0.5, 0) }, tint: { value: new THREE.Color('#35e08a') }, rew: { value: 0 }, hurt: { value: 0 }, fade: { value: 0 }, expo: { value: 1 }, sh: { value: shocks }, fev: { value: 0 }, beat: { value: 0 }, px: { value: new THREE.Vector2() }, sharp: { value: 0.35 }, fevC: { value: new THREE.Color('#ffd24a') } };
+    this.comp = mat(`varying vec2 v; uniform sampler2D t,b; uniform float time,asp,bloom,ab,stop,rew,hurt,fade,expo,fev,beat; uniform vec3 stopC,tint,fevC; uniform vec2 px; uniform float sharp; uniform vec4 sh[4];
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
-      void main(){ vec2 u=v; vec2 A=vec2(asp,1.);
-        for(int i=0;i<4;i++){ if(sh[i].w>.001){ vec2 d=(v-sh[i].xy)*A; float l=length(d); float w=.07; float k=(l-sh[i].z)/w; if(abs(k)<1.) u-=normalize(d+1e-5)/A*sin(k*3.14159)*sh[i].w*.03*(1.-abs(k)); } }
+      void main(){ vec2 u=v; vec2 A=vec2(asp,1.); float lum=0.;
+        for(int i=0;i<4;i++){ if(sh[i].w>.001){ vec2 d=(v-sh[i].xy)*A; float l=length(d); float w=.05; float k=(l-sh[i].z)/w; if(abs(k)<1.){ float f=min(sh[i].w,1.2)*(1.-abs(k))*exp(-l*2.2); u-=normalize(d+1e-5)/A*sin(k*3.14159)*f*.012*min(1.,asp); lum+=f*(1.-abs(k)); } } }
         if(rew>.001){ float y=floor(v.y*90.); u.x+=(h(vec2(y,floor(time*24.)))-.5)*.018*rew*step(.72,h(vec2(y*.3,floor(time*13.)))); }
         vec2 c=u-.5; float r2=dot(c*A,c*A); vec2 o=c*(ab*1.4+.0004+rew*.012)*(.4+r2*2.);
         vec3 col=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);
-        vec3 bl=texture2D(b,u).rgb; col+=bl*bloom;
+        // netteté : on creuse l'écart avec les voisins, sans halo
+        vec3 s0=texture2D(t,u).rgb, s1=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25; vec3 sd=(s0-s1)/(1.+2.*max(s0,s1)); col=max(col+clamp(sd,-.22,.22)*sharp*(1.+s0),vec3(0.));
+        vec3 bl=texture2D(b,u).rgb; col+=bl*bloom; col*=1.+lum*.55;
         if(stop>.001){ float d=length((v-stopC.xy)*A); float e=stopC.z; float in1=smoothstep(e,e-.05,d)*stop; float g=dot(col,vec3(.3,.59,.11)); float keep=smoothstep(.35,1.6,max(col.r,max(col.g,col.b))-g); vec3 q=mix(vec3(g)*mix(vec3(.62,.8,.92),tint,.35)*1.15,col,clamp(keep*.85+.12,0.,1.)); col=mix(col,q,in1); col+=tint*exp(-pow((d-e)*26.,2.))*1.4*stop*step(e,2.2); }
         if(rew>.001){ float g=dot(col,vec3(.3,.59,.11)); col=mix(col,g*vec3(.55,.95,1.25),rew*.75); col*=1.-.22*rew*step(.5,fract(v.y*160.+time*3.)); }
         col*=expo; col=aces(col*.92); col=pow(col,vec3(1./2.2));
@@ -40,7 +42,7 @@ export class Post {
     this.main?.dispose(); this.levels.forEach(l => l.dispose()); this.levels = [];
     this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples });
     let a = w, b = h; for (let i = 0; i < this.nLev; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.levels.push(new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false })); }
-    this.u.asp.value = w / h;
+    this.u.asp.value = w / h; this.u.px.value.set(1 / w, 1 / h);
   }
   shock(x, y, s = 1) { const q = this.u.sh.value[this.si++ % 4]; q.set(x, y, 0.01, s); }
   tick(dt) { for (const q of this.u.sh.value) if (q.w > 0) { q.z += dt * 0.95; q.w = Math.max(0, q.w - dt * 1.7); } this.u.time.value = (this.u.time.value + dt) % 100; }
