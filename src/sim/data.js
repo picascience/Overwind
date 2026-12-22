@@ -189,6 +189,10 @@ export const ENEMIES = {
   viseur: { name: 'Viseur',   hp: 48,  spd: 2.6, r: 0.8,  dmg: 14, xp: 4 },
   nid:    { name: 'Gigogne',  hp: 46,  spd: 3.4, r: 1.15, dmg: 11, xp: 3 },
   mortier: { name: 'Mortier', hp: 80,  spd: 1.7, r: 1.05, dmg: 14, xp: 5 },
+  toupie: { name: 'Toupie',   hp: 44,  spd: 10.5, r: 0.8, dmg: 11, xp: 3 },
+  aimant: { name: 'Électro-aimant', hp: 95, spd: 2.6, r: 1, dmg: 10, xp: 5 },
+  distri: { name: 'Distributeur', hp: 175, spd: 1.2, r: 1.3, dmg: 14, xp: 7 },
+  compteur: { name: 'Compteur', hp: 1500, spd: 0, r: 1.15, dmg: 12, xp: 6 },
   rival: { name: 'Rival',    hp: 1000, spd: 0,  r: 0.95, dmg: 0,  xp: 0 },
   maille: { name: 'Maille',   hp: 9999, spd: 8, r: 1.15, dmg: 12, xp: 0 },
   barrel: { name: 'Barillet', hp: 150, spd: 2.3, r: 1.4,  dmg: 17, xp: 6 },
@@ -197,8 +201,10 @@ export const ENEMIES = {
   b6:  { name: 'Le Balancier',       hp: 6800, spd: 3.0, r: 2.3, dmg: 18, xp: 40, boss: 1 },
   bc:  { name: 'La Grande Chaîne',   hp: 15000, spd: 9.2, r: 1.7, dmg: 14, xp: 40, boss: 1 },
   bf:  { name: 'Le Marteau-Pilon',   hp: 12500, spd: 3.4, r: 2.5, dmg: 21, xp: 45, boss: 1 },
+  bg:  { name: 'Le Gyroscope',      hp: 15000, spd: 3.6, r: 2.3, dmg: 19, xp: 45, boss: 1 },
   b9:  { name: 'Le Cristal Maître',  hp: 14000, spd: 0,   r: 2.4, dmg: 18, xp: 50, boss: 1 },
   b12: { name: 'Le Grand Mouvement', hp: 34000, spd: 0,  r: 3.6, dmg: 20, xp: 60, boss: 1 },
+  br:  { name: 'Le Régulateur',     hp: 34000, spd: 0,  r: 2.6, dmg: 20, xp: 60, boss: 1 },
 };
 export const BOSS_AT = { 3: 'b3', 6: 'b6', 9: 'b9', 0: 'b12' };
 
@@ -208,6 +214,7 @@ export function spawnTable(h) {
     ['gear', 10], ['spring', h >= 2 ? 5 : 0], ['pin', h >= 3 ? 4 : 0], ['alarm', h >= 4 ? 3.5 : 0],
     ['quartz', h >= 5 ? 3.2 : h === 2 ? 1 : 0], ['barrel', h >= 6 ? 1.6 + h * 0.08 : 0], ['glass', h >= 7 ? 1.1 : 0],
     ['nid', h >= 3 ? 1.7 : 0], ['maillon', h >= 4 ? 0.75 : 0], ['lunette', h >= 5 ? 1.7 : 0], ['viseur', h >= 6 ? 1.3 : 0], ['mortier', h >= 8 ? 1.1 : 0],
+    ['toupie', h >= 5 ? 1.2 : 0], ['aimant', h >= 7 ? 0.75 : 0], ['distri', h >= 9 ? 0.6 : 0],
   ];
 }
 
@@ -266,6 +273,14 @@ export const MARKS = [
   { id: 'match', name: 'Montre du match', desc: 'Sois le plus utile d’une partie en ligne', r: 30 },
   { id: 'bc', name: 'Maillon faible', desc: 'Brise la Grande Chaîne', r: 40 },
   { id: 'bf', name: 'Sur l’enclume', desc: 'Arrête le Marteau-Pilon', r: 40 },
+  { id: 'bg', name: 'Perdre le nord', desc: 'Arrête le Gyroscope', r: 40 },
+  { id: 'br', name: 'Tout en haut', desc: 'Arrête le Régulateur au sommet de la tour', r: 120 },
+  { id: 'cran3', name: 'Trois crans plus loin', desc: 'Gagne une Ascension au cran 3', r: 100 },
+  { id: 'cran10', name: 'Remonté à bloc', desc: 'Gagne une Ascension au cran 10', r: 400 },
+  { id: 'trouve12', name: 'Fond de tiroir', desc: 'Porte 12 trouvailles dans la même Ascension', r: 50 },
+  { id: 'trouves', name: 'Le grand inventaire', desc: 'Découvre toutes les trouvailles', r: 120 },
+  { id: 'breloque', name: 'Fidèle au poignet', desc: 'Amène une breloque au niveau 5', r: 60 },
+  { id: 'orage', name: 'Paratonnerre', desc: 'Gagne les 5 missions de l’Orage', r: 80 },
   { id: 'rail', name: 'Grand huit', desc: 'Percute 60 ennemis sur les rails dans une partie', r: 30 },
   { id: 'legende', name: 'Entrée dans la légende', desc: 'Porte 3 pièces légendaires en même temps', r: 50 },
   { id: 'etoiles', name: 'Constellation', desc: 'Gagne 40 étoiles dans l’aventure', r: 100 },

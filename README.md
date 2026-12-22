@@ -6,13 +6,13 @@ Jeu d'action 3D dans le navigateur, sur PC et téléphone. **Tes armes sont des 
 
 **Jouer : https://picascience.github.io/Overwind/**
 
-L'arène est un cadran géant. Traverse cinq mondes en 25 missions, ou tiens douze heures de 40 secondes avec un boss à III, VI, IX et XII. Tu portes jusqu'à quatre montres : celle que tu choisis, et les autres qui tournent autour de toi en tirant toutes seules.
+L'arène est un cadran géant. Traverse six mondes en 30 missions, gravis une tour qui change à chaque partie, ou tiens douze heures de 40 secondes avec un boss à III, VI, IX et XII. Tu portes jusqu'à quatre montres : celle que tu choisis, et les autres qui tournent autour de toi en tirant toutes seules.
 
 ![La Vibrante sonne](docs/jeu-1.jpg)
 
 ![L’Émeraude, l’Étoilée et la Vibrante](docs/montres.jpg)
 
-## L'aventure : 5 mondes, 25 missions
+## L'aventure : 6 mondes, 30 missions
 
 | Monde | Ce qui change |
 |---|---|
@@ -21,6 +21,7 @@ L'arène est un cadran géant. Traverse cinq mondes en 25 missions, ou tiens dou
 | **La Forge** | Métal fondu au sol et marteaux qui tombent, sur les ennemis aussi. Boss : le Marteau-Pilon |
 | **Le Givre** | Le sol glisse, les stalactites gèlent ce qu'elles touchent |
 | **L'Orbite** | Un trou noir au centre, des météores et des portails |
+| **L'Orage** | La foudre cherche les paratonnerres et passe d'une machine à l'autre. Boss : le Gyroscope |
 
 Chaque mission donne jusqu'à trois étoiles. Une mission gagnée ouvre sa version Maître, plus dure, avec trois autres étoiles à prendre. Il y a des courses, des sièges, des mouvements à protéger et des boss. Chaque monde se joue aussi en partie libre, seul ou à plusieurs.
 
@@ -28,6 +29,13 @@ Chaque mission donne jusqu'à trois étoiles. Une mission gagnée ouvre sa versi
 ![La Forge](docs/monde-forge.jpg)
 ![Le Givre](docs/monde-givre.jpg)
 ![L'Orbite](docs/monde-orbite.jpg)
+![L'Orage](docs/monde-orage.jpg)
+
+## L'Ascension
+
+Une tour de trois étages, différente à chaque partie. Tu choisis ton chemin entre combats, élites, ateliers, comptoirs, rencontres et coffres. Tes montres, tes pièces et tes **trouvailles** (30 à découvrir) te suivent jusqu'au Régulateur, tout en haut. Chaque sommet débloque un cran de difficulté, jusqu'à dix. La partie est gardée entre deux combats.
+
+**8 breloques** : un petit mécanisme accroché au bracelet qui ramasse, répare, protège ou tire à tes côtés, et progresse avec toi. **Mode photo** dans le menu pause.
 
 **14 pièces légendaires** changent les règles d'une partie : pouvoirs qui partent deux fois, dégâts doublés contre une solidité coupée en deux, rails sans pause… Chaque boss en offre une au choix.
 
@@ -60,7 +68,7 @@ L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies 
 
 Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 13 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
 
-Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 37 poinçons (défis) rapportent des rubis.
+Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. De temps en temps, la **Grande Horloge** débarque et sonne : arrête-la avant qu'elle reparte, elle lâche un trésor. Des bonus apparaissent au sol, dont un qui te rend géant. 45 poinçons (défis) rapportent des rubis.
 
 ![La couronne géante](docs/jeu-2.jpg)
 ![La nuit phosphorescente](docs/jeu-3.jpg)
@@ -126,5 +134,6 @@ npm run dev      # http://localhost:5188
 npm run build    # version à publier dans dist/
 npm test         # parties jouées par des robots
 node tools/missions.mjs   # les robots jouent l'aventure
+node tools/tour.mjs       # les robots montent la tour
 node tools/duels.mjs      # les robots se battent en duel
 ```

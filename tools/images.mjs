@@ -6,7 +6,8 @@ fs.writeFileSync(path.join(D, 'prompts.json'), JSON.stringify(DEMANDES, null, 2)
 const SIZE = { fond: [1280, 1280, 74], carte: [1600, 900, 78], boss: [1600, 900, 78], legende: [320, 320, 84], coffre: [640, 640, 86], sol: [768, 768, 78] };
 // images regardées et refusées à la main : poids exact du fichier refusé, raison
 const REFUS = { 'boss-bc': [3406659, 'le bout de la chaîne ressemble à une tête de créature avec des dents ; relire le nouveau prompt'] };
-const ok = {}, manque = [], refus = [];
+// images fabriquées à partir du jeu lui-même : on n'y touche pas
+const MAISON = { 'carte-orage': 'v7' }, ok = { ...MAISON }, manque = [], refus = [];
 for (const q of DEMANDES) {
   const n = q.fichier.replace('.png', ''), f = ['.png', '.jpg', '.jpeg', '.webp'].map(e => path.join(IN, n + e)).find(f => fs.existsSync(f)); if (!f) { manque.push(q); continue; }
   if (REFUS[n]?.[0] === fs.statSync(f).size) { refus.push([q, REFUS[n][1]]); continue; }

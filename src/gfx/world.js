@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { TAU, at, cyl, merge, gear, flat, box, lathe } from './geo.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 const std = (c, m = 1, r = 0.3, e = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, emissive: c, emissiveIntensity: e, ...o });
-const FXC = { geyser: '#5fe0ff', marteau: '#ff7a2a', glace: '#c8f4ff', meteore: '#d79bff', obus: '#ffb060' };
+const FXC = { geyser: '#5fe0ff', marteau: '#ff7a2a', glace: '#c8f4ff', meteore: '#d79bff', obus: '#ffb060', foudre: '#fff0a0' };
 export class WorldGfx {
   constructor(scene) {
     this.g = new THREE.Group(); scene.add(this.g); this.sets = {}; this.t = 0;
@@ -20,6 +20,9 @@ export class WorldGfx {
     for (const R of w.rails) { const m = std(w.color, 0.9, 0.2, 0.55), l = []; for (const d of [-0.34, 0.34]) l.push(at(new THREE.TorusGeometry(R + d, 0.055, 6, 160), 0, 0.07, 0, Math.PI / 2)); add(merge(l), m, { ns: 1 }); const tr = [], n = Math.round(R * 3.2); for (let i = 0; i < n; i++) { const a = i / n * TAU; tr.push(at(new THREE.BoxGeometry(0.95, 0.05, 0.13), Math.cos(a) * R, 0.035, Math.sin(a) * R, 0, -a)); } add(merge(tr), std('#3a424c', 1, 0.4), { ns: 1 }); }
     for (const c of w.pillars) {
       if (w.id === 'abysse') { add(at(gear(c.r * 1.02, 18, 0.7, { hole: 0, depth: 0.1, bevel: 0.06 }), c.x, 0.35, c.y), std('#8fb0bd', 1, 0.28)); add(at(cyl(c.r * 0.72, c.r * 0.82, 2.6, 28), c.x, 1.7, c.y), std('#23424f', 0.9, 0.35)); add(at(new THREE.TorusGeometry(c.r * 0.76, 0.09, 8, 40), c.x, 2.5, c.y, Math.PI / 2), std('#2fc8ff', 0, 0.3, 2)); add(at(gear(c.r * 0.86, 22, 0.4, { hole: 0, depth: 0.08, bevel: 0.04 }), c.x, 3.1, c.y), std('#c9dbe2', 1, 0.2)); }
+      else if (w.id === 'orage') { // paratonnerre : un mât, ses anneaux de porcelaine, une pointe chargée
+        add(at(gear(c.r * 1.25, 16, 0.5, { hole: 0, depth: 0.12, bevel: 0.05 }), c.x, 0.25, c.y), std('#59636f', 1, 0.34)); add(at(cyl(0.12, 0.34, 6.2, 14), c.x, 3.3, c.y), std('#aab6c4', 1, 0.2)); add(merge([0, 1, 2, 3].map(i => at(cyl(0.52 - i * 0.07, 0.6 - i * 0.07, 0.2, 20), c.x, 1.2 + i * 0.62, c.y))), std('#e9eef4', 0.1, 0.2, 0.05)); add(at(new THREE.TorusGeometry(0.72, 0.06, 8, 36), c.x, 5.1, c.y, Math.PI / 2), std('#e6b34e', 1, 0.2)); add(at(new THREE.ConeGeometry(0.14, 1.1, 10), c.x, 6.9, c.y), std('#ffe14a', 0.2, 0.2, 1.6), { ns: 1 });
+        g.up.push((t, v) => { v.th.glow(c.x, 7.3, c.y, 2.6 + Math.sin(t * 7 + c.x) * 0.7, '#ffe88a', 0, 0.9); v.dec.put(1, c.x, c.y, w.rods, '#ffe14a', 0.4, 0.016); v.dec.put(1, c.x, c.y, w.rods * (0.3 + 0.7 * ((t * 0.35 + c.x) % 1)), '#ffe14a', 0.16, 0.012); if (Math.random() < 0.06) { const a = rnd(0, TAU); v.lines.add(c.x, 7.2, c.y, c.x + Math.cos(a) * 1.4, rnd(5, 8), c.y + Math.sin(a) * 1.4, 0.12, '#fff6c8', 0.1, 1); } }); }
       else { const l = [], n = 5; for (let i = 0; i < n; i++) { const a = i / n * TAU + c.x, q = i ? c.r * 0.55 : 0, h = i ? rnd(1.6, 3) : 4.2; l.push(at(new THREE.ConeGeometry(i ? c.r * 0.55 : c.r * 0.72, h, 6), c.x + Math.cos(a) * q, h / 2 - 0.05, c.y + Math.sin(a) * q, Math.sin(a) * 0.28 * (i ? 1 : 0), a, -Math.cos(a) * 0.28 * (i ? 1 : 0))); } add(flat(merge(l)), std('#a9e2f8', 0.15, 0.06, 0.2)); }
     }
     for (const q of w.pools) add(at(lathe([[q.r - 0.15, -0.1], [q.r, 0.16], [q.r + 0.22, 0.2], [q.r + 0.42, 0.02]], 56), q.x, 0, q.y), std('#2b211d', 0.8, 0.55));
@@ -38,6 +41,9 @@ export class WorldGfx {
       case 'abysse': if (Math.random() < n * 0.5) P.add(x, 0.1, z, rnd(-0.6, 0.6), rnd(2, 4), rnd(-0.6, 0.6), 3.4, rnd(0.12, 0.4), '#7fe4ff', 1, 0.2); if (Math.random() < n * 0.05) for (let i = 0; i < 7; i++) P.add(x + rnd(-0.4, 0.4), i * 0.2, z + rnd(-0.4, 0.4), 0, rnd(4, 6), 0, 2.2, 0.35, '#c4f6ff', 1, 0.2); break;
       case 'forge': if (Math.random() < n * 0.8) P.add(x, rnd(0, 3), z, rnd(-1.5, 1.5), rnd(1.5, 5), rnd(-1.5, 1.5), 2.4, rnd(0.12, 0.3), Math.random() < 0.5 ? '#ff8a2a' : '#ffce6a', 0, 0.3); if (Math.random() < n * 0.12) P.add(x, 1, z, 1, 1.6, 0, 3.2, 3.2, '#1c1210', 2, 0); for (const q of this.w.pools) if (Math.random() < n * 0.16) { const a = rnd(0, TAU), r = rnd(0, q.r * 0.8); P.burst(q.x + Math.cos(a) * r, 0.2, q.y + Math.sin(a) * r, 4, 4, 0.7, 0.35, '#ff9a3a', 0, { up: 2.2, g: 12 }); } break;
       case 'givre': for (let i = 0; i < 2; i++) if (Math.random() < n * 0.95) P.add(x + rnd(-6, 6), rnd(8, 14), z + rnd(-5, 5), 3.4 + rnd(-1, 1), -rnd(2.6, 4), 1 + rnd(-1, 1), 3.6, rnd(0.13, 0.28), '#ffffff', 1, 0); break;
+      case 'orage': // la pluie, de travers, et ses éclats au sol
+        for (let i = 0; i < 3; i++) if (Math.random() < n * 0.95) { const y = rnd(3, 13), a = x + rnd(-8, 8), b = z + rnd(-8, 8); v.lines.add(a, y, b, a - 0.35, y - 1.7, b + 0.12, 0.05, '#8fb0d8', 0.09); } if (Math.random() < n * 0.8) P.add(x, 0.12, z, rnd(-1, 1), rnd(1, 2.4), rnd(-1, 1), 0.28, rnd(0.12, 0.22), '#bcd4f2', 0, 0, 9);
+        if ((this.eclT = (this.eclT ?? 4) - dt) <= 0) { this.eclT = rnd(4, 9); if (v.shakeK > 0) v.arena.u.uFl.value = Math.max(v.arena.u.uFl.value, 0.7); } break;
       case 'orbite': if (Math.random() < n * 0.5) P.add(x, rnd(0.5, 9), z, rnd(-0.4, 0.4), rnd(-0.2, 0.5), rnd(-0.4, 0.4), 3, rnd(0.1, 0.26), Math.random() < 0.3 ? '#ffb0f0' : '#cdbcff', 1, 0); break;
     }
   }
@@ -50,6 +56,7 @@ export class WorldGfx {
       else if (h.fx === 'glace') { if (q) { q.visible = true; q.position.set(h.x, left * 20, h.y); q.scale.setScalar(Math.min(1, k * 3)); } }
       else if (h.fx === 'meteore') { const y = left * 26, x = h.x + left * 13; if (q) { q.visible = true; q.position.set(x, y + 0.8, h.y - left * 6); q.rotation.set(t * 5, t * 7, 0); } v.th.glow(x, y + 0.8, h.y - left * 6, 5, c, 0, 0.9); v.lines.add(x, y + 0.8, h.y - left * 6, x + 3.4, y + 7, h.y - left * 6 - 1.6, 1.1, c, 0.05); P_(v, x, y, h.y - left * 6, c); }
       else if (h.fx === 'obus') { const sx = h.sx ?? h.x, sy = h.sy ?? h.y, x = sx + (h.x - sx) * k, z = sy + (h.y - sy) * k, y = 1.4 + Math.sin(k * Math.PI) * 8; v.th.glow(x, y, z, 2.4, c, 1, 1); P_(v, x, y, z, c); }
+      else if (h.fx === 'foudre') { v.dec.put(4, h.x, h.y, h.r * (0.6 + k), c, 0.5 + k * 0.7); v.th.glow(h.x, 0.6, h.y, 0.8 + k * 2.4, c, 0, 0.4 + k * 0.6); if (Math.random() < 0.25 + k * 0.5) { const a = rnd(0, TAU), r = h.r * rnd(0.5, 1); v.lines.add(h.x, 0.3 + k * 2, h.y, h.x + Math.cos(a) * r, 0.15, h.y + Math.sin(a) * r, 0.1, '#fff6c8', 0.07, 1); } }
       else if (h.fx === 'geyser' && Math.random() < 0.7) { const a = rnd(0, TAU), r = rnd(0, h.r); v.parts.add(h.x + Math.cos(a) * r, 0.1, h.y + Math.sin(a) * r, 0, 2 + k * 9, 0, 0.6, 0.45, '#aef0ff', 1, 1); }
     }
     // objectifs de mission

@@ -1,4 +1,4 @@
-// Les cinq mondes : couleurs, terrain et dangers. Aucune dépendance au rendu.
+// Les six mondes : couleurs, terrain et dangers. Aucune dépendance au rendu.
 import { ARENA_R } from './data.js';
 const TAU = Math.PI * 2;
 const T = (a, b, line, glow, metal, fog) => ({ a, b, line, glow, metal, fog });
@@ -14,6 +14,8 @@ export const WORLDS = [
     themes: [T('#8fc4dc', '#1c4a68', '#ffffff', '#c4f4ff', '#eef6fa', '#0a1c28'), T('#7a9fe0', '#1a2a66', '#ffffff', '#b0c8ff', '#e6ecfa', '#090f26')] },
   { id: 'orbite', i: 4, name: 'L’Orbite', sub: 'Au-dessus de tout', trait: 'Un trou noir au centre, des météores, et des portails qui se répondent.', color: '#c08bff', rails: [24], hole: 3, fx: 'meteore', every: 1.9, pillars: [], pools: [], portals: [[-19, -5, 19, 5], [6, -19, -6, 19]], boss: {},
     themes: [T('#3a2a78', '#05030f', '#e6dcff', '#b48bff', '#8f8aa8', '#030208'), T('#7a2a68', '#0c0312', '#ffdcf4', '#ff7ad0', '#a88a9f', '#080208')] },
+  { id: 'orage', i: 5, name: 'L’Orage', sub: 'La montre en pleine tempête', trait: 'La foudre tombe. Près d’un paratonnerre, c’est lui qui la prend, et il grille les machines autour.', color: '#ffe14a', rails: [11, 23.5], fx: 'foudre', every: 1.7, pillars: ringOf(4, 16.5, 0.9, 0.785), rods: 7, pools: [], portals: [], boss: { 6: 'bg' },
+    themes: [T('#33465f', '#080d18', '#fff6c8', '#ffe14a', '#a3b1c4', '#050810'), T('#3f3a66', '#0b0918', '#e8f4ff', '#7ad7ff', '#a8a9c8', '#06050f')] },
 ];
 export const WD = Object.fromEntries(WORLDS.map(w => [w.id, w]));
 export const RAIL_T = 2.3;
@@ -37,15 +39,17 @@ export function stepWorld(s, dt) {
   const w = s.world; s.holeOn = !!w.hole && !(s.boss && Math.hypot(s.boss.x, s.boss.y) < 6);
   if (w.fx) {
     s.wT = (s.wT ?? 5) - dt; if (s.wT <= 0) {
-      s.wT = w.every * (0.7 + s.r(0.6)); const L = s.living, c = L[s.r(L.length) | 0]; if (c) { const a = s.r(TAU), near = s.r() < 0.45, d = near ? s.r(3) : 5 + s.r(10); let x = c.p.x + c.p.vx * (near ? 0.5 : 0) + Math.cos(a) * d, y = c.p.y + c.p.vy * (near ? 0.5 : 0) + Math.sin(a) * d; const l = Math.hypot(x, y); if (l > ARENA_R - 3) { x *= (ARENA_R - 3) / l; y *= (ARENA_R - 3) / l; } s.haz.push({ k: 'blast', fx: w.fx, x, y, r: w.fx === 'marteau' ? 3.7 : 3.1, t: 0, warn: w.fx === 'marteau' ? 1.15 : 1.3, life: 1, dmg: 11 * s.dDmg }); }
+      s.wT = w.every * (0.7 + s.r(0.6)); const L = s.living, c = L[s.r(L.length) | 0]; if (c) { if (w.rods) { const q = w.pillars.find(q => Math.hypot(q.x - c.p.x, q.y - c.p.y) < w.rods); if (q) return rodStrike(s, q); } const a = s.r(TAU), near = s.r() < 0.45, d = near ? s.r(3) : 5 + s.r(10); let x = c.p.x + c.p.vx * (near ? 0.5 : 0) + Math.cos(a) * d, y = c.p.y + c.p.vy * (near ? 0.5 : 0) + Math.sin(a) * d; const l = Math.hypot(x, y); if (l > ARENA_R - 3) { x *= (ARENA_R - 3) / l; y *= (ARENA_R - 3) / l; } s.haz.push({ k: 'blast', fx: w.fx, x, y, r: w.fx === 'marteau' ? 3.7 : 3.1, t: 0, warn: w.fx === 'marteau' ? 1.15 : 1.3, life: 1, dmg: 11 * s.dDmg }); }
     }
   }
   if (w.pools.length) { s.poT = (s.poT || 0) - dt; if (s.poT <= 0) { s.poT = 0.3; for (const q of w.pools) for (const e of s.near(q.x, q.y, q.r - 0.5)) if (e.rv === undefined && !(e.z > 1) && !e.boss) s.hurt(e, 9 + s.hour * 5, { dot: 1 }); } for (const c of s.living) { s.me = c; const p = c.p; if (p.dashT <= 0 && !p.rail) for (const q of w.pools) if (Math.hypot(p.x - q.x, p.y - q.y) < q.r - 0.2) { s.hitPlayer(9 * s.dDmg, q.x, q.y); break; } } }
   if (s.holeOn) { for (const e of s.near(0, 0, w.hole - 0.6)) if (e.rv === undefined && !e.boss && !e.host) { s.emit('avale', { x: e.x, y: e.y }); s.hurt(e, 70 + s.hour * 45, { np: 1 }); } for (const c of s.living) { s.me = c; if (Math.hypot(c.p.x, c.p.y) < w.hole - 0.9) { if (s.hitPlayer(13 * s.dDmg, 0, 0)) { const a = Math.atan2(c.p.y, c.p.x) || 0; c.p.x = Math.cos(a) * (w.hole + 1.6); c.p.y = Math.sin(a) * (w.hole + 1.6); c.p.tp++; } } } }
 }
+// la foudre attirée par un paratonnerre : elle grille les machines autour, jamais le joueur
+function rodStrike(s, q) { s.emit('decor', { x: q.x, y: q.y, r: 2.6, f: 'foudre' }); let n = 0; for (const e of s.near(q.x, q.y, 8)) { if (e.rv !== undefined || e.type === 'pile' || n++ > 9) continue; s.line(q.x, q.y, e.x, e.y, 0.35, '#fff2a0', 0.22, 1); s.hurt(e, (70 + s.hour * 30) * (e.boss ? 1.4 : 1), { push: 6, pa: Math.atan2(e.y - q.y, e.x - q.x) }); if (!e.dead && !e.boss) e.stun = Math.max(e.stun || 0, 0.8); } }
 // un danger du décor qui frappe
 export function worldBlast(s, h) {
   const f = h.fx, pw = (f === 'marteau' ? 150 : 80) + s.hour * (f === 'marteau' ? 55 : 32);
-  for (const e of s.near(h.x, h.y, h.r)) { if (e.rv !== undefined) continue; s.hurt(e, e.boss ? pw * 1.4 : pw, { push: f === 'geyser' ? 20 : 9, pa: Math.atan2(e.y - h.y, e.x - h.x) }); if (f === 'glace' && !e.dead) s.freeze(e, 2.4); if (f === 'geyser') e.wet = 5; }
+  for (const e of s.near(h.x, h.y, h.r)) { if (e.rv !== undefined) continue; s.hurt(e, e.boss ? pw * 1.4 : pw, { push: f === 'geyser' ? 20 : 9, pa: Math.atan2(e.y - h.y, e.x - h.x) }); if (f === 'glace' && !e.dead) s.freeze(e, 2.4); if (f === 'geyser') e.wet = 5; if (f === 'foudre' && !e.dead && !e.boss) e.stun = Math.max(e.stun || 0, 0.8); }
   s.emit('decor', { x: h.x, y: h.y, r: h.r, f });
 }

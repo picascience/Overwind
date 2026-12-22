@@ -1,4 +1,4 @@
-// Les quatre boss. Chacun enchaîne des motifs lisibles, toujours annoncés au sol.
+// Les boss. Chacun enchaîne des motifs lisibles, toujours annoncés au sol.
 import { ARENA_R } from './data.js';
 const TAU = Math.PI * 2;
 const ring = (s, e, n, sp, off = 0) => { for (let i = 0; i < n; i++) s.bullet(e.x, e.y, off + i / n * TAU, sp, e.dmg * 0.65); s.emit('shoot', { x: e.x, y: e.y, big: 1 }); };
@@ -70,6 +70,32 @@ const AI = {
     } else if (e.st === 2 && e.t <= 0) { e.st = 0; e.t = 0.6; }
     else if (e.st === 3) { if (e.tt <= 0) { e.tt = rage ? 0.36 : 0.5; for (let i = -2; i <= 2; i++) s.bullet(e.x, e.y, ang + i * 0.2, 11, e.dmg * 0.6); s.emit('shoot', { x: e.x, y: e.y }); } if (e.t <= 0) { e.st = 0; e.t = 0.6; } }
     else if (e.st === 4) { if (e.tt <= 0) { e.tt = rage ? 0.17 : 0.25; const p = s.p, a = s.r(TAU), q = s.r(6); s.haz.push({ k: 'blast', x: p.x + p.vx * 0.5 + Math.cos(a) * q, y: p.y + p.vy * 0.5 + Math.sin(a) * q, r: 2.6, t: 0, warn: 0.85, life: 1, dmg: e.dmg }); } if (e.t <= 0) { e.st = 0; e.t = 0.8; } }
+  },
+  // le Gyroscope : tourne sur lui-même, sort ses lames de lumière, puis fait tomber la foudre en ligne
+  bg(s, e, dt, dx, dy, d, ang, rage) {
+    e.ph += dt * (e.st ? 5 : 2); e.a = turn(e.a, ang, Math.min(1, dt * 3)); const go = k => { if (d > 4) { e.x += dx / d * e.spd * k * dt; e.y += dy / d * e.spd * k * dt; } };
+    if (e.st === 0) { go(1); if (e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 3; e.st = e.k + 1; e.n = 0; e.t = 0; e.tt = 0; if (e.k === 0) { const n = rage ? 4 : 3, o = ang + Math.PI / n, sp = (s.r() < 0.5 ? -1 : 1) * (rage ? 0.85 : 0.7); for (let i = 0; i < n; i++) s.haz.push({ k: 'beam', src: e, x: e.x, y: e.y, a: o + i / n * TAU, len: 13, w: 1.1, spin: sp, t: 0, warn: 1, life: 3.4, dmg: e.dmg }); e.t = 4.5; } if (e.k === 1) { e.t = 3.2; e.sp = ang; } } }
+    else if (e.st === 1) { go(0.85); if (e.t <= 0) { e.st = 0; e.t = 1.4; } }
+    else if (e.st === 2) { if (e.tt <= 0) { e.tt = rage ? 0.17 : 0.24; e.n++; for (const w of [1, -1]) for (let i = 0; i < 2; i++) s.bullet(e.x, e.y, e.sp + w * e.n * 0.27 + i * Math.PI, 7.6, e.dmg * 0.6); if (e.n % 2) s.emit('shoot', { x: e.x, y: e.y }); } if (e.t <= 0) { e.st = 0; e.t = 1.4; } }
+    else if (e.t <= 0) {
+      if (e.n >= (rage ? 4 : 3)) { e.st = 0; e.t = 1.7; return; } e.n++; e.t = rage ? 0.85 : 1.1; s.emit('charge', { x: e.x, y: e.y });
+      const f = rage ? [-0.55, 0, 0.55] : [-0.3, 0.3]; for (const o of e.n % 2 ? f : [0]) for (let i = 0; i < 8; i++) { const q = 5.6 + i * 3.1, x = e.x + Math.cos(ang + o) * q, y = e.y + Math.sin(ang + o) * q; if (Math.hypot(x, y) < ARENA_R - 1) s.haz.push({ k: 'blast', fx: 'foudre', x, y, r: 2.1, t: 0, warn: 0.75 + i * 0.09, life: 1, dmg: e.dmg }); }
+    }
+  },
+  // le Régulateur, au sommet de la tour : trois phases, et des compteurs qui le protègent entre chacune
+  br(s, e, dt, dx, dy, d, ang) {
+    const f = e.hp > e.max * 0.66 ? 0 : e.hp > e.max * 0.33 ? 1 : 2, q = [1, 0.85, 0.7][f]; e.rage = f > 1; e.ph += dt * (1 + f * 0.5); e.oa = (e.oa ?? Math.atan2(e.y, e.x)) + dt * 0.16; e.a = turn(e.a, ang, Math.min(1, dt * 3));
+    const k = 1 - Math.exp(-dt * 1.2); e.x += (Math.cos(e.oa) * 9 - e.x) * k; e.y += (Math.sin(e.oa) * 9 - e.y) * k;
+    if (e.fa !== f) { e.fa = f; s.ebul.length = 0; s.haz.length = 0; e.st = 0; e.t = 2.2; if (f) { s.emit('phase', { x: e.x, y: e.y, n: f + 1 }); for (let i = 0; i < 3; i++) { const c = s.spawn('compteur', e.x + Math.cos(i / 3 * TAU) * 5.5, e.y + Math.sin(i / 3 * TAU) * 5.5, 0.8, false, e); c.oa = i / 3 * TAU; } } if (f > 1) s.haz.push({ k: 'beam', src: e, x: e.x, y: e.y, a: ang + 2, len: 24, w: 0.9, spin: 0.38, t: 0, warn: 1.6, life: 1e9, dmg: e.dmg, hand: 1 }); }
+    e.shield = s.enemies.some(c => c.type === 'compteur' && !c.dead) ? 1 : 0;
+    const end = t => { e.st = 0; e.t = t * q; };
+    if (e.st === 0) { if (e.t <= 0) { e.k = ((e.k ?? -1) + 1) % 4; e.st = 1; e.n = 0; e.t = 0; e.sp = ang + 0.9; e.dir = s.r() < 0.5 ? -1 : 1; } return; }
+    if (e.t > 0) return;
+    if (e.k === 0) { const w = 0.85 * q; s.haz.push({ k: 'sector', x: e.x, y: e.y, a: ang + (e.n % 2 ? 0.42 : -0.42), ha: 0.72, r: 21, t: 0, warn: w, life: 1, dmg: e.dmg }); e.t = w + 0.12; if (++e.n >= 4 + f) end(1.5); }
+    else if (e.k === 1) { const a = e.sp + e.dir * e.n * 0.3; for (let i = 0; i < 4; i++) { const r = 5.6 + i * 4.9, x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r; if (Math.hypot(x, y) < ARENA_R - 0.5) s.haz.push({ k: 'blast', x, y, r: 2.3, t: 0, warn: 0.85, life: 1, dmg: e.dmg }); } e.t = 0.17; if (++e.n >= 20) end(1.8); }
+    else if (e.k === 2) { ring(s, e, 16 + f * 3, 7, e.n * 0.17); e.t = 0.6 * q; if (++e.n >= 4 + f) end(1.8); }
+    else if (e.n === 0) { e.n = 1; const n = 3 + f; for (let i = 0; i < n; i++) s.haz.push({ k: 'beam', src: e, x: e.x, y: e.y, a: ang + Math.PI / n + i / n * TAU, len: 50, w: 0.8, spin: e.dir * 0.46, t: 0, warn: 1.1, life: 3.2, dmg: e.dmg }); e.t = 4.6; }
+    else end(1.2);
   },
   // le mouvement : deux aiguilles laser permanentes et le carillon
   b12(s, e, dt, dx, dy, d, ang, rage) {

@@ -10,6 +10,7 @@ import { synStep, synHit } from './synergies.js';
 import { styleOn, stepStyle, gradeOf } from './style.js';
 import { setupDuel, stepDuel, stepRivals, hurtRival, wound, envHit, held, speedOf, proxy } from './duel.js';
 import { stepMix, setupMix } from './melange.js';
+import { trDmg, trRate, trSpd, trKill, trStep, trBlock, trHit } from './trouvailles.js'; import { makeBrel, stepBrel } from './breloques.js'; import { loadRun } from './ascension.js';
 import { fireReve, specialReve, hitReve, stepReve, reveStats, cleanReve, drawPart, cleanName } from './reve.js';
 
 const TAU = Math.PI * 2;
@@ -22,16 +23,16 @@ function mulberry(a) {
 
 // Tout ce qui appartient à un joueur vit dans sa fiche ; `me` désigne celui dont on s'occupe.
 // p, slots, perks… sont des raccourcis vers la fiche courante : le même code sert pour 1 ou 4 joueurs.
-const PER = ['p', 'slots', 'active', 'perks', 'forge', 'unlocked', 'rerolls', 'bigT', 'turboT', 'hitN', 'dmgBy', 'hitHour', 'starT', 'prT', 'links', 'legs'];
+const PER = ['p', 'slots', 'active', 'perks', 'forge', 'unlocked', 'rerolls', 'bigT', 'turboT', 'hitN', 'dmgBy', 'hitHour', 'starT', 'prT', 'links', 'legs', 'rel'];
 // la pente : à partir de la IV, chaque heure ajoute de la solidité et des dégâts aux machines (facile, normal, difficile). Les missions de boss, déjà dures, y échappent
 export const RAMP = [[0, 0], [0.04, 0.07], [0.04, 0.07]];
 const NODUEL = new Set(['foudre', 'auto', 'casse', 'domino', 'rails', 'fantome']);
 const IDLE = { mx: 0, my: 0, aim: null, fire: true, swap: -1 };
 
 export class Sim {
-  constructor({ seed = 1, start = 'emeraude', unlocked = ['emeraude'], forge = {}, diff = 1, reve = null, miss = null, players = null, world = 'cadran', mission = null, duel = null, mix = false } = {}) {
+  constructor({ seed = 1, start = 'emeraude', unlocked = ['emeraude'], forge = {}, diff = 1, reve = null, miss = null, players = null, world = 'cadran', mission = null, duel = null, mix = false, run = null } = {}) {
     this.world = WD[world] || WORLDS[0]; this.ms = null; this.railN = 0;
-    this.rng = mulberry(seed); this.rng2 = mulberry(seed ^ 0x5bd1e995); this.diff = diff; this.dHp = [0.82, 1.34, 1.95][diff]; this.dDmg = [0.6, 1.2, 1.66][diff]; if (!mission && diff) { this.dHp *= 1.24; this.dDmg *= 1.06; } if (mission) { const i = this.world.i; this.dHp *= 1 + i * 0.16; this.dDmg *= 0.95 + i * 0.05; }
+    this.rng = mulberry(seed); this.rng2 = mulberry(seed ^ 0x5bd1e995); this.diff = diff; this.dHp = [0.82, 1.34, 1.95][diff]; this.dDmg = [0.6, 1.2, 1.66][diff]; if (!mission && diff) { this.dHp *= 1.24; this.dDmg *= 1.06; } if (mission && !mission.asc) { const i = this.world.i; this.dHp *= 1 + i * 0.16; this.dDmg *= 0.95 + i * 0.05; }
     this.time = 0; this.clock = 0; this.hour = 1; this.hourT = 0;
     this.enemies = []; this.shots = []; this.ebul = []; this.picks = []; this.zones = []; this.haz = [];
     this.ev = []; this.uid = 1;
@@ -43,11 +44,11 @@ export class Sim {
     this.boss = null; this.over12 = false; this.dead = false; this.won = false;
     this.spawnT = 0.5; this.packT = 14; this.eliteT = 30; this.mk = 0; this.mkT = 0; this.perfects = 0; this.wound = 0;
     this.clockT = 62 + this.rng2() * 50; this.cx = null; this.cxLast = null; this.bonusT = 26; this.pileT = 8; this.crushed = 0; this.piles = 0; this.evos = 0; this.fins = 0; this.finN = 0; this.finT = 0; this.chests = 0;
-    this._ten = 0; this.sty = 0; this.styMax = 0; this.duel = null; this.mix = null; this.local = 0; this.players = []; const L = players || [{ start, unlocked, forge, reve, miss }]; this.np = L.length; L.forEach(o => this.join(o)); this.me = this.players[0]; if (mission) setupMission(this, mission); if (duel) setupDuel(this, duel); if (mix) setupMix(this);
+    this._ten = 0; this.sty = 0; this.styMax = 0; this.duel = null; this.mix = null; this.local = 0; this.players = []; const L = players || [{ start, unlocked, forge, reve, miss }]; this.np = L.length; L.forEach(o => this.join(o)); this.me = this.players[0]; if (run) loadRun(this, run); if (mission) setupMission(this, mission); if (duel) setupDuel(this, duel); if (mix) setupMix(this);
   }
-  join({ start = 'emeraude', start2 = null, unlocked = [], forge = {}, reve = null, miss = null, name = '', bot = 0, pw = 1 }) {
+  join({ start = 'emeraude', start2 = null, unlocked = [], forge = {}, reve = null, miss = null, name = '', bot = 0, pw = 1, brel = null }) {
     const i = this.players.length, a = i / Math.max(1, this.np) * TAU, d = this.np > 1 ? 2.2 : 0; reve = start === 'reve' ? cleanReve(reve) || cleanReve({}) : null; const rs = reve ? reveStats(reve) : null, hp = 100 + 10 * (forge.hp || 0) + (rs ? rs.hp : 0);
-    const c = this.me = { i, name: cleanName(name) || 'Joueur ' + (i + 1), reve, rs, miss: miss ? [...miss] : null, found: [], unlocked, forge, perks: {}, legs: {}, slots: [], active: 0, rerolls: 1 + (forge.reroll || 0), bigT: 0, turboT: 0, hitN: 0, dmgBy: {}, hitHour: false, links: [], down: false, out: false, rev: 0, kills: 0, saves: 0, falls: 0, link: 0, shT: 0, run: 0, lap: 0, sprT: 0, heat: 0, rings: 0, st: { dmg: 0, boss: 0, big: 0, took: 0, crit: 0, combo: 0, pick: 0, perf: 0, spec: 0 },
+    const c = this.me = { i, name: cleanName(name) || 'Joueur ' + (i + 1), reve, rs, miss: miss ? [...miss] : null, found: [], unlocked, forge, perks: {}, legs: {}, rel: {}, brel: this.np === 1 ? makeBrel(brel) : null, slots: [], active: 0, rerolls: 1 + (forge.reroll || 0), bigT: 0, turboT: 0, hitN: 0, dmgBy: {}, hitHour: false, links: [], down: false, out: false, rev: 0, kills: 0, saves: 0, falls: 0, link: 0, shT: 0, run: 0, lap: 0, sprT: 0, heat: 0, rings: 0, st: { dmg: 0, boss: 0, big: 0, took: 0, crit: 0, combo: 0, pick: 0, perf: 0, spec: 0 },
       p: { x: d ? Math.cos(a) * d : 0, y: (d ? Math.sin(a) * d : 0) + (this.world?.hole ? 13 : 0), vx: 0, vy: 0, a: -Math.PI / 2, r: 0.8, hp, max: hp, inv: 1, dashT: 0, dashCd: 0, dx: 0, dy: -1, form: null, formN: 0, flash: 0, trail: [], trT: 0, perf: 0, tp: 0 } };
     c.ten = 0; c.bot = bot; c.pw = pw; this.players.push(c); this.addWatch(start); if (start2 && start2 !== start) this.addWatch(start2); return c;
   }
@@ -65,9 +66,9 @@ export class Sim {
   r(a = 1, b) { return b === undefined ? this.rng() * a : a + this.rng() * (b - a); }
   emit(t, o) { o = o || {}; o.t = t; o.q ??= this.me.i; this.ev.push(o); styleOn(this, t, o); }
   perk(id) { return this.perks[id] || 0; }
-  get area() { return (1 + 0.1 * this.perk('lume')) * (this.bigT > 0 ? 1.25 : 1) * (this.me.rs?.area || 1); }
-  get dmgMul() { return (this.legs?.verre ? 2 : 1) * (1 + 0.12 * this.perk('ressort')) * (1 + 0.05 * (this.forge.dmg || 0)) * (1 + this.lvl * 0.012) * (this.cx === 'nuit' ? 1.4 : 1) * (this.p.perf > 0 ? 1.4 : 1); }
-  get rate() { return (this.legs?.seconde && this.p.hp < this.p.max * 0.4 ? 2 : 1) * (1 + 0.1 * this.perk('echap')) * (this.turboT > 0 ? 3 : 1) * (this.me.link ? 1.15 : 1); }
+  get area() { return (1 + 0.1 * this.perk('lume')) * (this.rel.lunette ? 1.15 : 1) * (this.bigT > 0 ? 1.25 : 1) * (this.me.rs?.area || 1); }
+  get dmgMul() { return trDmg(this) * (this.legs?.verre ? 2 : 1) * (1 + 0.12 * this.perk('ressort')) * (1 + 0.05 * (this.forge.dmg || 0)) * (1 + this.lvl * 0.012) * (this.cx === 'nuit' ? 1.4 : 1) * (this.p.perf > 0 ? 1.4 : 1); }
+  get rate() { return (this.legs?.seconde && this.p.hp < this.p.max * 0.4 ? 2 : 1) * trRate(this) * (1 + 0.1 * this.perk('echap')) * (this.turboT > 0 ? 3 : 1) * (this.me.link ? 1.15 : 1); }
   get fever() { const s = this.streak; return s >= 350 ? 4 : s >= 200 ? 3 : s >= 120 ? 2 : s >= 60 ? 1 : 0; } // la partie s'emballe avec la série
   slot(id) { return this.slots.find(s => s.id === id); }
   addWatch(id) { this.slots.push({ id, lvl: 1, cd: 0.2, scd: 0, n: 0, open: 0 }); }
@@ -96,7 +97,7 @@ export class Sim {
     if (e.dead || e.spawnT > 0) return 0; if (e.rv !== undefined) return hurtRival(this, e, dmg, o);
     if (e.host) { e.flash = 1; if (e.host.dead) return 0; if ((e.hoT || 0) > this.time && !o.dot) dmg *= 0.5; e.hoT = this.time + 0.05; return this.hurt(e.host, dmg * 0.22, { ...o, np: 1, push: 0, at: e }); }
     if (e.type === 'lunette' && !o.dot && o.pa !== undefined && !(e.frozen > 0) && !(e.sleep > 0) && !(e.stun > 0) && !(e.tiny > 0) && Math.cos(o.pa - e.a) < -0.25) { dmg *= 0.12; if (!((e.blT || 0) > this.time)) { e.blT = this.time + 0.12; this.emit('block', { x: e.x + Math.cos(e.a) * e.r, y: e.y + Math.sin(e.a) * e.r }); } if (o.push) o = { ...o, push: o.push * 0.3 }; }
-    if (this.legs.casse && (e.boss || e.elite)) dmg *= 1.75;
+    if (this.legs.casse && (e.boss || e.elite)) dmg *= 1.75; if (this.rel.cible && (e.boss || e.elite)) dmg *= 1.25;
     dmg *= this.dmgMul; if (o.w === 'reve') dmg *= this.me.rs?.dmg || 1; const had = Math.max(1, e.hp);
     if (e.mark > 0) dmg *= 1.35;
     if (e.shield && !e.frozen) dmg *= 0.25;
@@ -104,7 +105,7 @@ export class Sim {
     if (e.sleep > 0 && !o.dot && !o.nosleep) {
       const l = this.best('detective')?.lvl || 1;
       dmg *= e.boss ? 1.8 : l >= 4 ? 4 : 3; e.sleep = 0; crit = true; this.combo('delit', e.x, e.y);
-    } else if (!o.dot && this.r() < 0.05 + 0.07 * this.perk('rubis') + (this.me.rs?.crit || 0) + (this.legs.zero ? 0.1 : 0)) { dmg *= 2; crit = true; if (this.legs.zero) this.freeze(e, 1.1); }
+    } else if (!o.dot && this.r() < 0.05 + 0.07 * this.perk('rubis') + (this.me.rs?.crit || 0) + (this.legs.zero ? 0.1 : 0) + (this.rel.loupe ? 0.1 : 0)) { dmg *= this.rel.taille ? 3 : 2; crit = true; if (this.legs.zero) this.freeze(e, 1.1); }
     if (this.over > 0 || e.stored > 0) { e.sq = this.me.i; e.stored = (e.stored || 0) + dmg * 1.6; e.flash = 1; this.emit('store', { x: e.x, y: e.y }); }
     else this.applyDmg(e, dmg, crit, o);
     if (o.w) this.dmgBy[o.w] = (this.dmgBy[o.w] || 0) + Math.min(dmg, had);
@@ -133,7 +134,7 @@ export class Sim {
     this.score += (this.cx === 'pointe' ? 2 : 1) * (e.boss ? 2000 : e.xp * 10 * (e.elite ? 5 : 1)) * (1 + Math.min(this.streak, 100) * 0.01) * (1 + 0.2 * gradeOf(this.sty).g) | 0;
     this.addTension(e.boss ? 40 : e.elite ? 12 : 1.15 + e.xp * 0.25);
     this.emit('kill', { x: e.x, y: e.y, type: e.type, r: e.r, boss: e.boss, elite: e.elite, frozen: e.frozen > 0, rust: e.rust, tiny: e.tiny > 0, a: o.pa });
-    if (e.elite) { this.gold = (this.gold || 0) + 1; if (this.gold % 4 === 1) this.dropChest(e.x, e.y); if (this.ms) this.ms.elites++; } if (e.boss) this.bosses = (this.bosses || 0) + 1; if (!e.boss) legendKill(this, e);
+    if (e.elite) { this.gold = (this.gold || 0) + 1; if (this.gold % 4 === 1) this.dropChest(e.x, e.y); if (this.ms) this.ms.elites++; } if (e.boss) this.bosses = (this.bosses || 0) + 1; if (!e.boss) legendKill(this, e); trKill(this);
     if (e.type === 'nid' && (e.gen || 0) < 2 && !(e.tiny > 0)) for (const d of [-1, 1]) { const g = this.spawn('nid', e.x + d * 0.7, e.y + this.r(-0.5, 0.5), 0.01); g.gen = (e.gen || 0) + 1; g.r = g.r0 = g.r * (g.gen > 1 ? 0.5 : 0.72); g.hp = g.max = g.max * (g.gen > 1 ? 0.28 : 0.5); g.spd *= 1 + g.gen * 0.3; g.xp = 1; g.kx = d * 11; g.ky = this.r(-9, 9); }
     const n = e.boss ? 24 : e.elite ? 7 : 1;
     for (let i = 0; i < n; i++) this.drop(e.x, e.y, 'xp', e.boss || e.elite ? Math.ceil(e.xp * (e.elite ? 0.8 : 0.1)) : e.xp * (this.cx === 'or' ? 2 : this.cx === 'geant' ? 3 : 1), n > 1 ? 5 + this.r(4) : 2);
@@ -194,7 +195,7 @@ export class Sim {
   rust(e, n) { if (e.dead || e.spawnT > 0) return; const b = e.rust; e.rq = this.me.i; e.rust = Math.min(5, e.rust + n); e.rustT = 5; if (b < 1 && e.rust >= 1) this.emit('rust', { x: e.x, y: e.y }); }
   shrink(e, t) {
     if (e.dead || e.spawnT > 0) return;
-    if (e.boss) { this.hurt(e, 26, { w: 'jouvence' }); return; }
+    if (e.boss || e.type === 'compteur') { this.hurt(e, 26, { w: 'jouvence' }); return; }
     if (e.rv !== undefined) { if (!(e.tiny > 0)) this.emit('shrink', { x: e.x, y: e.y }); e.tiny = 2.6; e.youth = 0; return; }
     if (e.tiny > 0) { e.tiny = t; return; }
     e.tiny = t; e.r = e.r0 * 0.42; e.hp = Math.max(1, e.hp * 0.35); e.shield = 0; e.alarm = 0; e.st = 0;
@@ -217,9 +218,9 @@ export class Sim {
     const R = ARENA_R - d.r - 0.5, l = Math.hypot(x, y); if (l > R) { x *= R / l; y *= R / l; }
     const cx = d.boss || type === 'pile' ? null : this.cx, G = cx === 'geant' ? 1.55 : 1;
     const hp0 = (d.boss ? d.hp * (type === 'horloge' ? m : h > 12 ? 1 + (h - 12) * 0.35 : 1) : d.hp * m * (elite ? 6 : 1) * (cx === 'geant' ? 2.3 : 1)) * (d.boss && this.ms?.bhp || 1) * this.dHp * (1 + (d.boss ? 1.05 : 0.6) * (this.np - 1));
-    const up = this.duel ? 0 : Math.max(0, Math.min(h, 14) - 3) * (this.ms && (this.ms.kind === 'boss' || this.ms.kind === 'rush') ? 0 : this.ms ? (this.diff > 1 ? 1.5 : 2.2) : 1), RP = RAMP[this.diff], hp = hp0 * (1 + RP[0] * up);
+    const up = this.duel ? 0 : Math.max(0, Math.min(h, 14) - 3) * (this.ms && (this.ms.kind === 'boss' || this.ms.kind === 'rush') ? 0 : this.ms && !this.ms.asc ? (this.diff > 1 ? 1.5 : 2.2) : 1), RP = RAMP[this.diff], hp = hp0 * (1 + RP[0] * up);
     const e = {
-      id: this.uid++, type, x, y, kx: 0, ky: 0, r: d.r * (elite ? 1.45 : 1) * G, r0: d.r * (elite ? 1.45 : 1) * G, hp, max: hp, spd: d.spd * (1 + Math.min(h, 16) * 0.018), dmg: d.dmg * (1 + 0.075 * (h - 1)) * this.dDmg * (1 + RP[1] * up), xp: d.xp, boss: !!d.boss, elite,
+      id: this.uid++, type, x, y, kx: 0, ky: 0, r: d.r * (elite ? 1.45 : 1) * G, r0: d.r * (elite ? 1.45 : 1) * G, hp, max: hp, spd: d.spd * (1 + Math.min(h, 16) * 0.018) * (this.spdK || 1), dmg: d.dmg * (1 + 0.075 * (h - 1)) * this.dDmg * (1 + RP[1] * up), xp: d.xp, boss: !!d.boss, elite,
       a: this.r(TAU), t: this.r(1), st: 0, st2: 0, ph: this.r(TAU), frozen: 0, sleep: 0, rust: 0, rustT: 0, tiny: 0, youth: 0, slow: 0, wet: 0, mark: 0, flash: 0, stored: 0, haste: 0, z: 0,
       trail: [], trT: 0, rew: 0, spawnT: delay, sp0: delay, flung: 0, bombs: [], frzCd: 0, shield: 0, dead: false,
     };
@@ -247,7 +248,7 @@ export class Sim {
       this.spawnT = Math.max(0.16, 0.98 - h * 0.066) * (0.75 + this.r(0.5)) * (cx === 'geant' ? 1.9 : cx === 'pointe' ? 0.55 : cx === 'mini' ? 0.6 : 1);
       const [x, y] = this.around(10, 18); this.spawn(cx === 'pointe' ? 'gear' : this.pick(), x, y);
     }
-    if (this.boss) return; const HV = 'barrel glass maillon lunette mortier nid';
+    if (this.boss) return; const HV = 'barrel glass maillon lunette mortier nid toupie aimant distri';
     // de temps en temps, la Grande Horloge tombe du ciel
     this.clockT -= dt; if (this.clockT <= 0 && h >= 2 && this.hourT > 3 && this.hourT < 14 && cx !== 'ete' && !this.clock12) { this.clockT = 105 + this.rng2() * 60; let [x, y] = this.around(8, 12); const l = Math.hypot(x, y); if (l > 21) { x *= 21 / l; y *= 21 / l; } const e = this.spawn('horloge', x, y, 1.9); e.a = -Math.PI / 2; e.t = 1; this.emit('clock', { x, y }); }
     this.packT -= dt;
@@ -313,13 +314,13 @@ export class Sim {
   hitPlayer(d, x, y) {
     const p = this.p;
     const me = this.me, R = me.rs; if (p.inv > 0 || p.dashT > 0 || this.over > 0 || this.rewT > 0 || this.dead || this.bigT > 0 || me.down || me.out || this.ms?.end || this.safeT > 0) return false; /* gagné : plus rien ne blesse */ if (this.duel) return envHit(this, d); this.sty *= 0.62;
-    if (this.legs.cage && !(me.caT > 0)) { me.caT = 9; p.inv = 0.9; this.emit('shield', { x: p.x, y: p.y }); return false; }
+    if (trBlock(this)) return false; if (this.legs.cage && !(me.caT > 0)) { me.caT = 9; p.inv = 0.9; this.emit('shield', { x: p.x, y: p.y }); return false; }
     if (R && me.reve.bracelet === 'or' && me.shT <= 0) { me.shT = 10; p.inv = 0.9; this.emit('shield', { x: p.x, y: p.y }); return false; }
     if (p.form) d *= 0.25;
-    d *= (1 - 0.09 * this.perk('etanche')) * (R?.res || 1);
+    d *= (this.rel.joint ? 0.88 : 1) * (1 - 0.09 * this.perk('etanche')) * (R?.res || 1);
     me.st.took += Math.min(d, p.hp); if (!(this.slot('chrono')?.lvl >= 6)) { if (me.run > 5 && this.slot('chrono')) this.emit('lapoff', { x: p.x, y: p.y }); me.run = 0; me.lap = 0; }
     p.hp -= d; p.inv = 0.65; this.hitHour = true; p.flash = 1; if (this.np < 2) this.streak = 0; else this.streak = this.streak >> 1;
-    this.emit('ouch', { x: p.x, y: p.y, d }); if (R?.rip && p.hp > 0) this.explode(p.x, p.y, 5, 60 + this.hour * 14, { w: 'reve', c: '#ff6a2a', np: 1 });
+    this.emit('ouch', { x: p.x, y: p.y, d }); if (R?.rip && p.hp > 0) this.explode(p.x, p.y, 5, 60 + this.hour * 14, { w: 'reve', c: '#ff6a2a', np: 1 }); trHit(this);
     if (p.hp <= 0) {
       if (this.players.some(c => c !== me && !c.down && !c.out)) { p.hp = 0; me.down = true; me.rev = 0; me.falls++; p.form = null; p.vx = p.vy = 0; this.emit('down', { x: p.x, y: p.y }); }
       else if (this.rewinds > 0) { this.rewinds--; for (const c of this.players) if (!c.out) { c.down = false; c.p.hp = 1; c.p.tp++; } this.rewT = 1.5; this.ebul.length = 0; this.haz = this.haz.filter(h => h.hand); /* le boss final garde ses aiguilles */ this.emit('rewind'); }
@@ -342,11 +343,11 @@ export class Sim {
     p.inv -= dt; p.flash = Math.max(0, p.flash - dt * 3); p.dashCd -= dt; p.perf = Math.max(0, p.perf - dt);
     let mx = inp.mx, my = inp.my; const m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; }
     if (m > 0.15) { p.dx = mx / Math.hypot(mx, my); p.dy = my / Math.hypot(mx, my); }
-    let spd = 8.6 * (1 + 0.07 * this.perk('huile')) * (this.over > 0 ? 1.45 : 1) * (rs?.spd || 1) * (1 + 0.02 * this.fever) * (this.me.sprT > 0 ? 1.45 : 1) * (this.duel ? speedOf(this, this.me) : 1);
+    let spd = 8.6 * (1 + 0.07 * this.perk('huile')) * (this.over > 0 ? 1.45 : 1) * (rs?.spd || 1) * (1 + 0.02 * this.fever) * trSpd(this) * (this.me.sprT > 0 ? 1.45 : 1) * (this.duel ? speedOf(this, this.me) : 1);
     if (p.form) { spd *= p.form.k === 'comet' ? 1.75 : p.form.k === 'ball' ? 1.3 : 1.1; p.form.t -= dt; this.stepForm(dt); if (p.form.t <= 0) { this.emit('unform', { x: p.x, y: p.y }); p.form = null; p.inv = 0.8; } }
     if (p.rail && inp.dash) { p.rail = null; p.raCd = this.legs.rails ? 0.3 : 3; p.dashCd = 0; }
     if (inp.dash && p.dashCd <= 0) {
-      p.dashT = 0.2; p.dashCd = 1.7 * Math.pow(0.86, this.perk('antichoc')) * (rs?.dash || 1); p.ddx = p.dx; p.ddy = p.dy; p.dashHit = []; this.emit('dash', { x: p.x, y: p.y, a: Math.atan2(p.dy, p.dx) });
+      p.dashT = 0.2; p.dashCd = 1.7 * Math.pow(0.86, this.perk('antichoc')) * (this.rel.graisse ? 0.75 : 1) * (rs?.dash || 1); p.ddx = p.dx; p.ddy = p.dy; p.dashHit = []; this.emit('dash', { x: p.x, y: p.y, a: Math.atan2(p.dy, p.dx) });
       if (!this.ghost) {
         if (p.inv < 0.3 && this.danger(p)) { this.perfects++; this.me.st.perf++; p.perf = 2; p.inv = Math.max(p.inv, 0.5); p.dashCd *= 0.35; this.addTension(9); this.emit('perfect', { x: p.x, y: p.y }); }
         legendDash(this); if (rs && this.me.reve.bracelet === 'feu') this.explode(p.x, p.y, 4, 46 + this.hour * 11, { w: 'reve', c: '#ff6a2a', np: 1 });
@@ -419,9 +420,9 @@ export class Sim {
   stepMe(dt, inp, frozen) {
     if (!frozen) { this.turboT = Math.max(0, this.turboT - dt); if (this.bigT > 0 && (this.bigT -= dt) <= 0) { this.bigT = 0; this.p.inv = 1; this.emit('small', { x: this.p.x, y: this.p.y }); } }
     this.stepPlayer(dt, inp); if (this.duel && held(this, this.me)) return; synStep(this, dt);
-    const p = this.p; legendStep(this, dt); if (this.me.rs) stepReve(this, dt, frozen); if (!frozen) this.stepChrono(dt);
+    const p = this.p; legendStep(this, dt); trStep(this, dt); if (this.me.brel) stepBrel(this, dt); if (this.me.rs) stepReve(this, dt, frozen); if (!frozen) this.stepChrono(dt);
     if (this.bigT > 0 && !frozen) for (const e of this.near(p.x, p.y, 2.7)) if (!(e.ballCd > this.time)) { e.ballCd = this.time + 0.25; this.hurt(e, e.boss ? 60 + this.hour * 10 : 90 + this.hour * 45, { push: 24, pa: Math.atan2(e.y - p.y, e.x - p.x) }); this.emit('crush', { x: e.x, y: e.y }); }
-    if (inp.over && this.tension >= 100 && this.over <= 0) { this.tension = 0; this.over = this.overMax = this.duel ? 1.8 + 0.12 * this.perk('reserve') : 3 + 0.4 * this.perk('reserve'); if (this.duel) this.duel.by = this.me.i; this.emit('over', { x: p.x, y: p.y }); }
+    if (inp.over && this.tension >= 100 && this.over <= 0) { this.tension = 0; this.over = this.overMax = this.duel ? 1.8 + 0.12 * this.perk('reserve') : 3 + 0.4 * this.perk('reserve') + (this.rel.arret ? 1.5 : 0); if (this.duel) this.duel.by = this.me.i; this.emit('over', { x: p.x, y: p.y }); }
     if (inp.swap >= 0 && inp.swap < this.slots.length && inp.swap !== this.active) { this.active = inp.swap; this.emit('swap', { i: inp.swap }); }
     // visée
     const near = this.nearest(p.x, p.y, 22);
@@ -438,7 +439,7 @@ export class Sim {
       }
     }
     const as = this.slots[this.active];
-    if (inp.special && as.scd <= 0) { this.me.st.spec++; as.scd = as.smax = W[as.id].scd * Math.pow(0.9, this.perk('complic')) * (this.me.rs?.scd || 1); this.emit('special', { id: as.id, x: p.x, y: p.y }); fireSpecial(this, as, aim); if (this.legs.double) { const c = this.me; c.again = 0.75; c.redo = () => { this.emit('special', { id: as.id, x: c.p.x, y: c.p.y }); fireSpecial(this, as, c.p.a); }; } }
+    if (inp.special && as.scd <= 0) { this.me.st.spec++; as.scd = as.smax = W[as.id].scd * Math.pow(0.9, this.perk('complic')) * (this.me.rs?.scd || 1) * (this.rel.barillet ? 0.75 : 1); if (this.rel.rappel) this.me.rapT = 4; this.emit('special', { id: as.id, x: p.x, y: p.y }); fireSpecial(this, as, aim); if (this.legs.double) { const c = this.me; c.again = 0.75; c.redo = () => { this.emit('special', { id: as.id, x: c.p.x, y: c.p.y }); fireSpecial(this, as, c.p.a); }; } }
   }
   // la Chrono : plus tu tiens sans être touché, plus elle s'emballe
   stepChrono(dt) {
@@ -570,13 +571,20 @@ export class Sim {
       case 'glass':
         e.a = ang; if (d > 9) go(); else if (d < 6) go(-0.7);
         e.ph += dt; if (e.t <= 0) { e.t = 2.6; e.st2 = 1; this.emit('aura', { x: e.x, y: e.y, r: 7 }); for (const q of this.near(e.x, e.y, 7)) if (q !== e && !q.boss) { q.haste = 2.4; q.hp = Math.min(q.max, q.hp + q.max * 0.12); } }
-        e.st2 = Math.max(0, e.st2 - dt * 2);
+        e.st2 = Math.max(0, e.st2 - dt * 2); break;
+      case 'toupie': { // file tout droit, rebondit sur le bord, puis revise sa cible
+        if (!e.go) { e.go = 1; e.a = ang; e.t = 3; } e.ph += dt * 14; e.x += Math.cos(e.a) * sp * dt; e.y += Math.sin(e.a) * sp * dt; const l = Math.hypot(e.x, e.y);
+        if ((l > ARENA_R - e.r - 0.2 && Math.cos(e.a) * e.x + Math.sin(e.a) * e.y > 0) || e.t <= 0) { if (e.t > 0) this.emit('clink', { x: e.x, y: e.y }); e.a = Math.atan2(this.p.y - e.y, this.p.x - e.x) + this.r(-0.35, 0.35); e.t = 3; } break; }
+      case 'aimant': e.a = ang; e.ph += dt * 2; if (d > 11) go(); else if (d < 7) go(-0.6); else { e.x += -uy * sp * 0.5 * dt; e.y += ux * sp * 0.5 * dt; } break;
+      case 'distri': e.a = ang; e.ph += dt * 1.6; e.st2 = Math.max(0, e.st2 - dt * 2); if (d > 9) go(); if (e.t <= 0) { e.t = 3.6; if (this.enemies.length < 120) { e.st2 = 1; for (const o of [-0.5, 0.5]) this.spawn('gear', e.x + Math.cos(ang + o) * 1.9, e.y + Math.sin(ang + o) * 1.9, 0.35); } } break;
+      case 'compteur': { const b = e.lead; if (!b || b.dead) { e.dead = true; break; } e.oa = (e.oa || 0) + dt * 0.95; e.x = b.x + Math.cos(e.oa) * 5.6; e.y = b.y + Math.sin(e.oa) * 5.6; e.a = ang; e.ph += dt * 3; if (e.t <= 0) { e.t = 2.1 + this.r(0.6); this.bullet(e.x, e.y, Math.atan2(this.p.y - e.y, this.p.x - e.x), 9, e.dmg * 0.6); this.emit('shoot', { x: e.x, y: e.y }); } }
     }
   }
   stepShots(dt) {
-    const E = this.enemies;
+    const E = this.enemies, MG = this.duel || this.over > 0 ? [] : E.filter(e => e.type === 'aimant' && !e.dead && !(e.spawnT > 0) && !(e.frozen > 0) && !(e.stun > 0) && !(e.tiny > 0));
     for (const s of this.shots) {
       s.t += dt; s.life -= dt; this.me = this.players[s.q];
+      if (MG.length && !s.orbit && s.k !== 'slash' && s.k !== 'wave' && s.k !== 'bubble') for (const e of MG) { const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (e.elite ? 64 : 40) || s.hit.includes(e.id)) continue; const v = Math.hypot(s.vx, s.vy), a = Math.atan2(s.vy, s.vx), b = a + Math.max(-1, Math.min(1, angDiff(a, Math.atan2(dy, dx)))) * Math.min(1, dt * 9); s.vx = Math.cos(b) * v; s.vy = Math.sin(b) * v; break; }
       if ((s.k === 'seek' || s.k === 'notif') && s.t > 0.08) { const e = this.nearest(s.x, s.y, 12, q => !s.hit.includes(q.id)); if (e) { const v = Math.hypot(s.vx, s.vy), b = Math.atan2(s.vy, s.vx) + Math.max(-1, Math.min(1, angDiff(Math.atan2(s.vy, s.vx), Math.atan2(e.y - s.y, e.x - s.x)))) * Math.min(1, dt * 11); s.vx = Math.cos(b) * v; s.vy = Math.sin(b) * v; } }
       if (s.k === 'slash') s.r = Math.min(s.rmax, s.r + dt * 4.5);
       if (s.orbit) { s.orbit.t -= dt; s.orbit.a += dt * 7; s.orbit.d = Math.min(4.2, s.orbit.d + dt * 14); s.x = this.p.x + Math.cos(s.orbit.a) * s.orbit.d; s.y = this.p.y + Math.sin(s.orbit.a) * s.orbit.d; s.hit.length = s.t % 0.35 < dt ? 0 : s.hit.length; if (s.orbit.t <= 0) { const a = s.orbit.a; s.vx = Math.cos(a) * 24; s.vy = Math.sin(a) * 24; s.orbit = null; s.life = 1.6; s.hit.length = 0; } }
@@ -739,7 +747,7 @@ export class Sim {
     this.haz = this.haz.filter(h => h.life > 0);
   }
   stepPicks(dt) {
-    const RR = this.players.map(c => 2.6 * (1 + 0.4 * (c.perks.aimant || 0)) * (1 + 0.2 * (c.forge.mag || 0)));
+    const RR = this.players.map(c => 2.6 * (1 + 0.4 * (c.perks.aimant || 0)) * (c.rel.aimant ? 2 : 1) * (1 + 0.2 * (c.forge.mag || 0)));
     for (const k of this.picks) {
       const c = this.me = this.closest(k.x, k.y), p = c.p, R = RR[c.i];
       k.t += dt; if (this.over <= 0) drift(this, k, dt, 0.6); const dx = p.x - k.x, dy = p.y - k.y, d = Math.hypot(dx, dy) || 1;

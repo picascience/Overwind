@@ -30,4 +30,19 @@ const mis = id => { const m = MISSIONS.find(q => q.id === id); return new Sim({ 
   const { createServer } = await import('vite'), v = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' }), C = await v.ssrLoadModule('/src/carriere.js'), { save } = await v.ssrLoadModule('/src/save.js');
   C.contracts(); save.ctr.i = [0, 1, 2]; save.ctr.p = [0, 0, 0]; save.xp = C.need(1) - 100; const s = new Sim({ seed: 1 }); s.kills = 300; const r = C.reward(s); ok('carrière : grade gagné grâce à un contrat', r.g1.l === C.grade().l && r.g1.l === 2, `annoncé ${r.g1.l}, réel ${C.grade().l}`); await v.close();
 }
+{ // l'Ascension : la partie se sauvegarde, se recharge, et un vieux format abîmé est refusé
+  const A = await import('../src/sim/ascension.js'), { W } = await import('../src/sim/data.js'), ctx = { unlocked: all, forge: {} }; let same = true, way = true;
+  for (let i = 0; i < 40; i++) { const m = A.mapOf(i * 77, i % 3); same &&= JSON.stringify(m) === JSON.stringify(A.mapOf(i * 77, i % 3)); for (const R of m.R.slice(0, -1)) for (const q of R) if (q && (!q.l.length || q.l.some(x => !m.R[q.y + 1][x]))) way = false; }
+  ok('tour : la même graine donne la même carte', same); ok('tour : aucun chemin ne mène nulle part', way);
+  const r = A.newRun({ seed: 5, start: 'emeraude', cran: 0, ctx }); r.pend = []; A.leave(r); A.enter(r, A.nexts(r)[0].x); const c = JSON.parse(JSON.stringify(r)); ok('tour : une partie rechargée reste valable', A.valid(c, W) && A.nodeAt(c).t === A.nodeAt(r).t); ok('tour : une sauvegarde abîmée est refusée', !A.valid({ v: 1 }, W) && !A.valid({ ...c, slots: [['inconnue', 2]] }, W));
+  const s = A.battle(r, A.nodeAt(r), ctx); s.pendingLevels = 2; s.kills = 999; s.step(1 / 60, IN); s.step(1 / 60, IN); s.ms.end = 'gagne'; A.settle(r, s); ok('tour : les cartes gagnées à la fin d’un combat ne sont pas perdues', r.pend.filter(p => p.k === 'card').length >= 2, r.pend.map(p => p.k).join(' '));
+}
+{ // en ligne : chaque monde et chaque machine arrivent intacts chez l'invité
+  const { pack, unpack, applySnap, stepGhost } = await import('../src/net/codec.js'), { ENEMIES } = await import('../src/sim/data.js'), { WORLDS } = await import('../src/sim/worlds.js'), P = [{ start: 'emeraude', unlocked: all }, { start: 'solaire', unlocked: all }]; let faux = [];
+  for (const w of WORLDS) for (const type of Object.keys(ENEMIES)) { const h = new Sim({ seed: 4, players: P, world: w.id }), g = new Sim({ seed: 4, players: P, world: w.id }); g.ghost = true; g.local = 1; g.me = g.players[1]; h.p.max = h.p.hp = 1e4; const e = h.spawn(type, 9, 4, 0); if (ENEMIES[type].boss) h.boss = e; h.seq = 1; try { for (let f = 0; f < 90; f++) { h.step(1 / 60, IN); if (f % 4 === 0) { h.seq++; applySnap(g, unpack(pack(h)), 0.06); } stepGhost(g, 1 / 60, IN); } if (!e.dead && !g.enemies.some(q => q.type === type)) faux.push(w.id + ':' + type); } catch (x) { faux.push(w.id + ':' + type + ' ' + x.message); } }
+  ok('en ligne : toutes les machines dans tous les mondes', !faux.length, faux.slice(0, 5).join(', '));
+}
+{ // les breloques n'aident qu'en solo
+  const P = { start: 'emeraude', unlocked: all, brel: { id: 'rouage', lvl: 1 } }; ok('breloque : en solo seulement', !!new Sim({ seed: 1, players: [P] }).me.brel && !new Sim({ seed: 1, players: [P, P] }).players.some(q => q.brel));
+}
 console.log(bad ? `${bad} raté(s)` : 'tout est bon'); process.exit(bad ? 1 : 0);

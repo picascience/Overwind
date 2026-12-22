@@ -3,7 +3,7 @@ import { WATCHES, COMPLICATIONS, BONUS, ENEMIES } from '../sim/data.js';
 const TAU = Math.PI * 2;
 export const WID = [...WATCHES.map(w => w.id), 'reve'];
 const CX = ['', ...Object.keys(COMPLICATIONS)], BO = ['', ...Object.keys(BONUS)], EN = Object.keys(ENEMIES), FO = ['', 'ball', 'tesla', 'comet'];
-const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part', 'coffre'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'], FX = ['', 'geyser', 'marteau', 'glace', 'meteore', 'obus'];
+const SH = ['needle', 'disc', 'limpet', 'mini', 'orb', 'plasma', 'puff', 'medal', 'coin', 'shard', 'bubble', 'wave', 'star', 'trait', 'seek', 'slash', 'harpon', 'pulse', 'notif'], PK = ['xp', 'rubis', 'heal', 'magnet', 'bonus', 'part', 'coffre'], ZO = ['ring', 'star', 'fall', 'well', 'turret', 'fire', 'decoy', 'sun', 'aig', 'storm', 'trait', 'x', 'onde', 'chaine', 'cyclo', 'after'], HA = ['blast', 'sector', 'beam'], FX = ['', 'geyser', 'marteau', 'glace', 'meteore', 'obus', 'foudre'];
 
 class IO {
   constructor(buf, w) { this.b = buf; this.d = new DataView(buf); this.o = 0; this.w = w; }
