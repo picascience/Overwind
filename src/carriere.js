@@ -8,7 +8,7 @@ export const starCount = w => MISSIONS.filter(m => !w || m.w === w).reduce((a, m
 // chaque contrat lit ce qui vient d'être joué
 const POOL = [
   ['k', 'Arrête 300 machines', 300, s => s.kills], ['e', 'Arrête 6 mécanismes dorés', 6, s => s.gold || 0], ['b', 'Arrête 2 boss', 2, s => s.bosses || 0], ['r', 'Percute 40 ennemis sur les rails', 40, s => s.railN], ['p', 'Réussis 6 esquives parfaites', 6, s => s.perfects], ['c', 'Déclenche 40 combos', 40, s => s.comboCount], ['x', 'Fais exploser 8 piles', 8, s => s.piles],
-  ['m', 'Gagne 3 missions', 3, s => s.ms?.end === 'gagne' ? 1 : 0], ['s', 'Fais une série de 100', 100, s => s.bestStreak, 1], ['l', 'Monte une pièce légendaire', 1, s => Object.keys(s.players[s.local].legs || {}).length], ['v', 'Utilise 25 pouvoirs', 25, s => s.players[s.local].st.spec], ['h', 'Atteins la VI', 6, s => s.ms ? 0 : s.hour, 1], ['t', 'Joue 8 minutes', 480, s => Math.round(s.time)], ['a', 'Écrase 25 ennemis minuscules', 25, s => s.crushed],
+  ['m', 'Gagne 3 missions', 3, s => s.ms?.end === 'gagne' ? 1 : 0], ['s', 'Fais une série de 100', 100, s => s.bestStreak, 1], ['l', 'Monte une pièce légendaire', 1, s => Object.keys(s.players[s.local].legs || {}).length], ['v', 'Utilise 25 pouvoirs', 25, s => s.players[s.local].st.spec], ['h', 'Atteins la VI', 6, s => s.ms || s.duel ? 0 : s.hour, 1], ['t', 'Joue 8 minutes', 480, s => Math.round(s.time)], ['a', 'Écrase 25 ennemis minuscules', 25, s => s.crushed],
 ];
 const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 export function contracts() {
@@ -19,9 +19,9 @@ export const RANKS = [['Bronze', '#c98a45', 2e4], ['Argent', '#cfdbe6', 1e5], ['
 export const mastery = id => { const v = save.mast[id] || 0; let r = 0; while (r < 5 && v >= RANKS[r][2]) r++; return { v, r, rank: r ? RANKS[r - 1] : null, next: RANKS[r], k: r < 5 ? (v - (r ? RANKS[r - 1][2] : 0)) / (RANKS[r][2] - (r ? RANKS[r - 1][2] : 0)) : 1 }; };
 // fin de partie : tout ce qui monte. Renvoie de quoi l'afficher.
 export function reward(s, stars = 0) {
-  const g0 = grade(), xp = Math.round(s.kills * 0.25 + Math.min(900, s.time) * 0.5 + (s.bosses || 0) * 40 + stars * 50), out = { xp, g0, lines: [], rub: 0 }; save.xp += xp; const g1 = out.g1 = grade();
-  for (const c of contracts()) { if (c.done) continue; const v = c.get(s) || 0; save.ctr.p[c.j] = c.max ? Math.max(save.ctr.p[c.j], v) : save.ctr.p[c.j] + v; if (save.ctr.p[c.j] >= c.n) { out.rub += 25; save.xp += 60; out.lines.push(['#5dfba9', 'Contrat rempli', c.txt, '+25']); } }
-  const me = s.players[s.local]; for (const k in me.dmgBy) if (W[k]) { const a = mastery(k).r; save.mast[k] = Math.round((save.mast[k] || 0) + me.dmgBy[k]); const b = mastery(k); if (b.r > a) { out.rub += 15; out.lines.push([b.rank[1], `Maîtrise ${b.rank[0]}`, W[k].name, '+15']); } }
+  const g0 = grade(), xp = Math.round(s.kills * 0.25 + Math.min(900, s.time) * 0.5 + (s.bosses || 0) * 40 + stars * 50), out = { xp, g0, lines: [], rub: 0 }; save.xp += xp;
+  for (const c of contracts()) { if (c.done) continue; const v = c.get(s) || 0; save.ctr.p[c.j] = c.max ? Math.max(save.ctr.p[c.j], v) : save.ctr.p[c.j] + v; if (save.ctr.p[c.j] >= c.n) { out.rub += 25; save.xp += 60; out.xp += 60; out.lines.push(['#5dfba9', 'Contrat rempli', c.txt, '+25']); } }
+  const g1 = out.g1 = grade(), me = s.players[s.local]; for (const k in me.dmgBy) if (W[k]) { const a = mastery(k).r; save.mast[k] = Math.round((save.mast[k] || 0) + me.dmgBy[k]); const b = mastery(k); if (b.r > a) { out.rub += 15; out.lines.push([b.rank[1], `Maîtrise ${b.rank[0]}`, W[k].name, '+15']); } }
   for (let l = g0.l + 1; l <= g1.l; l++) { out.rub += 10 + l * 2; const t = TRAIL_L.find(q => q[2] === l); out.lines.push(['#ffd24a', `Grade ${l}`, t ? `Nouveau sillage : ${t[1]}` : g1.name, '+' + (10 + l * 2)]); if (t && save.trail === 'aucun') save.trail = t[0]; }
   save.rubis += out.rub; persist(); return out;
 }
