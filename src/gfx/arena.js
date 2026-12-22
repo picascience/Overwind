@@ -12,14 +12,14 @@ const HOLES = [[0, 13.5, 5.2], [-13.2, -3.5, 3.4], [12.6, -6, 2.8]];
 export class Arena {
   constructor() {
     const g = this.group = new THREE.Group();
-    this.u = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uL: { value: new THREE.Color() }, uG: { value: new THREE.Color() }, uH: { value: 1 }, uM: { value: 0 }, uP: { value: new THREE.Vector4() }, uPC: { value: new THREE.Color() }, uFl: { value: 0 }, uStop: { value: 0 } };
+    this.u = { uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uL: { value: new THREE.Color() }, uG: { value: new THREE.Color() }, uH: { value: 1 }, uM: { value: 0 }, uP: { value: new THREE.Vector4() }, uPC: { value: new THREE.Color() }, uFl: { value: 0 }, uN: { value: 0 }, uStop: { value: 0 } };
     const holes = HOLES.map(h => `vec3(${h.map(v => v.toFixed(2)).join(',')})`);
     const fm = this.fm = new THREE.MeshStandardMaterial({ metalness: 0.35, roughness: 0.62, envMapIntensity: 0.4 });
     fm.onBeforeCompile = s => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; uniform float uT,uH,uM,uFl,uStop; uniform vec3 uA,uB,uL,uG,uPC; uniform vec4 uP;
+        varying vec3 vW; uniform float uT,uH,uM,uFl,uN,uStop; uniform vec3 uA,uB,uL,uG,uPC; uniform vec4 uP;
         float fh(float n){ return fract(sin(n)*43758.5453); }
         float sb(vec2 p,vec2 a,vec2 b,float w){ vec2 q=p-a,d=b-a; float h=clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-w; }
         vec2 dr(float a){ return vec2(sin(a),-cos(a)); }
@@ -37,7 +37,7 @@ export class Arena {
         float m60=abs(fract(a01*60.+.5)-.5)/60.*6.2831853*r; float m12=abs(fract(a01*12.+.5)-.5)/12.*6.2831853*r;
         float band=step(27.,r)*step(r,28.2); L+=(1.-smoothstep(.03,.07,m60))*band; L+=(1.-smoothstep(.12,.17,m12))*step(26.2,r)*step(r,28.2);
         ${holes.map(h => `{ float d=length(p-${h}.xy)-${h}.z; L+=ln(d-.55,.04); base*=.55+.45*smoothstep(0.,1.6,d); }`).join('\n')}
-        diffuseColor.rgb=mix(base,uL*.6,clamp(L,0.,1.)*.6);
+        diffuseColor.rgb=mix(base,uL*.6,clamp(L,0.,1.)*.6); diffuseColor.rgb*=1.-.68*uN; emi+=uG*clamp(L,0.,1.)*uN*1.3; // la nuit, les traits deviennent phosphorescents
         // progression : l'arc des heures écoulées s'allume
         float prog=(uH-1.+uM)/12.; float arc=step(28.55,r)*step(r,29.35); float on=step(a01,prog); emi+=uG*arc*(on*1.5+.05)*(.8+.2*sin(a01*400.)); 
         // aiguilles géantes incrustées
@@ -50,7 +50,7 @@ export class Arena {
         // halo de la montre du joueur sur le sol
         float pd=length(p-uP.xy); emi+=uPC*exp(-pd*pd*.045)*uP.z*(.02+diffuseColor.rgb*.55); emi+=uA*uFl*.6*exp(-r*.05);`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { vec3 V=normalize(cameraPosition-vW); vec3 T=normalize(vec3(p.x,0.,p.y)+1e-4); vec3 H1=normalize(V+normalize(vec3(.35,1.,-.55))),H2=normalize(V+normalize(vec3(-.9,.8,.2))); float a1=dot(T,H1),b1=dot(T,H2); float s1=pow(max(0.,1.-a1*a1),70.)+.6*pow(max(0.,1.-b1*b1),50.); emi+=uA*s1*(.35+.5*st+.4*st2)*.34*smoothstep(1.5,9.,r); }
+        { vec3 V=normalize(cameraPosition-vW); vec3 T=normalize(vec3(p.x,0.,p.y)+1e-4); vec3 H1=normalize(V+normalize(vec3(.35,1.,-.55))),H2=normalize(V+normalize(vec3(-.9,.8,.2))); float a1=dot(T,H1),b1=dot(T,H2); float s1=pow(max(0.,1.-a1*a1),70.)+.6*pow(max(0.,1.-b1*b1),50.); emi+=uA*s1*(.35+.5*st+.4*st2)*.34*smoothstep(1.5,9.,r)*(1.-.85*uN); }
         totalEmissiveRadiance+=emi;`);
     };
     const floor = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R, 128).rotateX(-Math.PI / 2), fm); floor.receiveShadow = true; g.add(floor);
@@ -79,5 +79,7 @@ export class Arena {
   apply() {
     const m = this.mix, c = k => new THREE.Color(this.from[k]).lerp(new THREE.Color(this.to[k]), m); this.u.uA.value.copy(c('a')); this.u.uB.value.copy(c('b')); this.u.uL.value.copy(c('line')); this.u.uG.value.copy(c('glow')); this.mt.color.copy(c('metal')); this.mt2.color.copy(c('metal')); this.num.material.color.copy(c('metal')); this.num.material.emissive.copy(c('line')); this.fog = c('fog'); if (m >= 1) this.now = this.to;
   }
+  // ambiance de l'heure : nuit phosphorescente, sol huilé
+  mood(night, oil) { this.u.uN.value = night; this.num.material.emissiveIntensity = 0.04 + night * 1.5; this.fm.roughness = 0.62 - oil * 0.34; this.fm.metalness = 0.35 + oil * 0.35; this.fm.envMapIntensity = 0.4 + oil * 0.5; }
   update(dt, t, stopped) { if (this.mix < 1) { this.mix = Math.min(1, this.mix + dt * 0.5); this.apply(); } if (!stopped) { this.u.uT.value += dt; for (const [q, s] of this.gears) q.rotation.y += s * dt; } this.u.uFl.value *= Math.exp(-dt * 4); }
 }

@@ -36,6 +36,18 @@ export const WATCHES = [
     lv: ['Onde plus large', 'Repousse deux fois plus fort', 'Dégâts +60 %', 'Tire aussi une onde derrière toi'],
   },
   {
+    id: 'etoilee', name: "L'Étoilée", tag: 'Relie', color: '#b9c8ff', cost: 0, special: 'Pluie d’étoiles', scd: 12,
+    desc: 'Sème des étoiles qui restent en l’air. Un fil de lumière les relie et coupe tout ce qui passe.',
+    sdesc: '16 étoiles tombent du ciel sur les ennemis, et restent accrochées.',
+    lv: ['Une étoile de plus dans le ciel', '2 étoiles par tir', 'Fils deux fois plus brûlants', 'Les étoiles éclatent en s’éteignant'],
+  },
+  {
+    id: 'vibrante', name: 'La Vibrante', tag: 'Sonne', color: '#e05bff', cost: 0, special: 'Debout !', scd: 12,
+    desc: 'Elle fait alarme. Chaque sonnerie envoie un anneau qui secoue tout le monde, et une sur quatre est énorme.',
+    sdesc: 'Trois sonneries géantes : les ennemis sont sonnés et leurs tirs s’effacent.',
+    lv: ['Anneaux plus grands', 'Dégâts +40 %', 'Une sonnerie sur trois est énorme', 'Chaque anneau est suivi d’un écho'],
+  },
+  {
     id: 'jouvence', name: 'La Jouvence', tag: 'Rapetisse', color: '#ff8fd0', cost: 60, special: 'Retour à l’atelier', scd: 13,
     desc: 'Rajeunit les machines : elles redeviennent des pièces minuscules. Roule dessus pour les écraser.',
     sdesc: 'Rapetisse tout ce qui t’entoure.',
@@ -78,6 +90,23 @@ export const WATCHES = [
     lv: ['Plasma +40 %', 'Transformation +2 s', '2 tirs de plasma', 'Transformation +2 s, dégâts des formes +60 %'],
   },
 ];
+// ---------------------------------------------------------------- CHEFS-D'ŒUVRE : montre niveau 5 + la bonne pièce
+export const EVO = {
+  emeraude: { perk: 'echap', name: 'Émeraude impériale', desc: 'Éventail de 5 trotteuses, et un coup sur deux fige.' },
+  tourbillon: { perk: 'ressort', name: 'Triple tourbillon', desc: '4 grands rouages tournent autour de toi en permanence.' },
+  detonante: { perk: 'lume', name: 'Réaction en chaîne', desc: 'Chaque charge explose deux fois, la seconde plus fort.' },
+  detective: { perk: 'rubis', name: 'Affaire classée', desc: '5 cibles à la fois, et chaque piqûre endort aussi les voisins.' },
+  retrograde: { perk: 'huile', name: 'Contretemps', desc: 'Ondes dans les 4 directions, et elles renvoient les tirs.' },
+  etoilee: { perk: 'reserve', name: 'Voûte étoilée', desc: 'Les étoiles se referment en figure : tout ce qui est dedans brûle.' },
+  vibrante: { perk: 'complic', name: 'Grande sonnerie', desc: 'Toutes les sonneries sont énormes et repoussent.' },
+  jouvence: { perk: 'aimant', name: 'Fontaine de jouvence', desc: '3 bulles par tir, et les minis explosent quand tu les écrases.' },
+  patine: { perk: 'etanche', name: 'Vert-de-gris', desc: 'Le nuage tourne tout autour de toi.' },
+  medaillee: { perk: 'reserve', name: 'Médaille d’or', desc: '8 tourelles, et elles tirent dans deux directions.' },
+  solaire: { perk: 'saphir', name: 'Zénith', desc: '5 rayons en étoile balaient l’arène avec toi.' },
+  abyssale: { perk: 'antichoc', name: 'Grands fonds', desc: 'Chaque bulle finit en petit vortex.' },
+  agent: { perk: 'complic', name: 'Réseau', desc: '7 cibles, et le laser saute de l’une à l’autre.' },
+  metamorphe: { perk: 'echap', name: 'Forme ultime', desc: '3 tirs, et la transformation dure deux fois plus longtemps.' },
+};
 export const W = Object.fromEntries(WATCHES.map((w, i) => [w.id, { ...w, i }]));
 
 // ---------------------------------------------------------------- PIÈCES (bonus de partie)
@@ -105,6 +134,9 @@ export const COMBOS = {
   oxyde: { name: 'Nuage d’oxyde', how: 'Fais exploser un ennemi rouillé : la rouille se répand.' },
   implosion: { name: 'Implosion', how: 'Déclenche une explosion dans un vortex.' },
   prisme: { name: 'Prisme', how: 'Passe un rayon solaire à travers un ennemi figé.' },
+  reveil: { name: 'Réveil brutal', how: 'Fais sonner la Vibrante sur un ennemi endormi.' },
+  ciel: { name: 'Carillon céleste', how: 'Fais passer une sonnerie sur une étoile : elle éclate.' },
+  pile: { name: 'Pile à plat', how: 'Fais exploser une pile au milieu de 4 ennemis.' },
   circuit: { name: 'Court-circuit', how: 'Touche un ennemi trempé avec du plasma ou des éclairs.' },
 };
 
@@ -116,11 +148,12 @@ export const ENEMIES = {
   alarm:  { name: 'Réveil',   hp: 26,  spd: 5.4, r: 0.85, dmg: 20, xp: 2 },
   quartz: { name: 'Quartz',   hp: 34,  spd: 2.4, r: 0.85, dmg: 9,  xp: 3 },
   glass:  { name: 'Sablier',  hp: 60,  spd: 1.8, r: 0.95, dmg: 8,  xp: 4 },
+  pile:   { name: 'Pile',     hp: 10,  spd: 0,   r: 0.8,  dmg: 0,  xp: 0 },
   barrel: { name: 'Barillet', hp: 150, spd: 2.3, r: 1.4,  dmg: 17, xp: 6 },
-  b3:  { name: 'Le Grand Rouage',    hp: 1700, spd: 3.2, r: 2.7, dmg: 18, xp: 30, boss: 1 },
-  b6:  { name: 'Le Balancier',       hp: 4800, spd: 3.0, r: 2.3, dmg: 18, xp: 40, boss: 1 },
-  b9:  { name: 'Le Cristal Maître',  hp: 9800, spd: 0,   r: 2.4, dmg: 18, xp: 50, boss: 1 },
-  b12: { name: 'Le Grand Mouvement', hp: 24000, spd: 0,  r: 3.6, dmg: 20, xp: 60, boss: 1 },
+  b3:  { name: 'Le Grand Rouage',    hp: 2300, spd: 3.2, r: 2.7, dmg: 18, xp: 30, boss: 1 },
+  b6:  { name: 'Le Balancier',       hp: 6800, spd: 3.0, r: 2.3, dmg: 18, xp: 40, boss: 1 },
+  b9:  { name: 'Le Cristal Maître',  hp: 14000, spd: 0,   r: 2.4, dmg: 18, xp: 50, boss: 1 },
+  b12: { name: 'Le Grand Mouvement', hp: 34000, spd: 0,  r: 3.6, dmg: 20, xp: 60, boss: 1 },
 };
 export const BOSS_AT = { 3: 'b3', 6: 'b6', 9: 'b9', 0: 'b12' };
 
@@ -131,6 +164,42 @@ export function spawnTable(h) {
     ['quartz', h >= 5 ? 3.2 : h === 2 ? 1 : 0], ['barrel', h >= 6 ? 1.6 + h * 0.08 : 0], ['glass', h >= 7 ? 1.1 : 0],
   ];
 }
+
+// ---------------------------------------------------------------- COMPLICATIONS : une surprise par heure
+export const COMPLICATIONS = {
+  nuit: { name: 'Nuit phosphorescente', desc: 'Les lumières s’éteignent, tes effets brûlent +40 %', from: 2, color: '#7dffc0' },
+  or: { name: 'Heure dorée', desc: 'Expérience doublée, rubis plus fréquents', from: 2, color: '#ffcf52' },
+  mini: { name: 'Petites pièces', desc: 'Tout le monde est minuscule : écrase-les !', from: 2, color: '#ff8fd0' },
+  huile: { name: 'Huile renversée', desc: 'Ça glisse, et les ennemis volent quand tu les frappes', from: 4, color: '#ffb648' },
+  geant: { name: 'Grosses pièces', desc: 'Peu d’ennemis, mais énormes et généreux', from: 4, color: '#ff7a5c' },
+  pointe: { name: 'Heure de pointe', desc: 'Une marée de rouages, points doublés', from: 5, color: '#ff5a3c' },
+  piles: { name: 'Livraison de piles', desc: 'Des piles partout : tire dessus !', from: 2, color: '#5fe3ff' },
+};
+// bonus trouvés au sol
+export const BONUS = {
+  geant: { name: 'Couronne géante', desc: 'Tu es énorme : écrase tout !', t: 7, color: '#35e08a' },
+  turbo: { name: 'Ressort fou', desc: 'Cadence de tir triplée !', t: 7, color: '#ffb648' },
+  boum: { name: 'Coup de gong', desc: 'Tout l’écran y passe !', t: 0, color: '#e05bff' },
+};
+export const STREAKS = [[25, 'Bien remonté'], [60, 'Bien huilé'], [120, 'Haute précision'], [200, 'Chronomètre certifié'], [350, 'Hors catégorie'], [600, 'Hors du cadran']];
+
+// ---------------------------------------------------------------- POINÇONS (défis à vie, rapportent des rubis)
+export const MARKS = [
+  { id: 'elite', name: 'Première pièce rare', desc: 'Détruis un ennemi doré', r: 10 },
+  { id: 'b3', name: 'Trois heures pile', desc: 'Arrête le Grand Rouage', r: 15 },
+  { id: 'b6', name: 'Six heures pile', desc: 'Arrête le Balancier', r: 25 },
+  { id: 'b9', name: 'Neuf heures pile', desc: 'Arrête le Cristal Maître', r: 40 },
+  { id: 'b12', name: 'Minuit', desc: 'Arrête le Grand Mouvement', r: 80 },
+  { id: 'evo', name: 'Maître horloger', desc: 'Fabrique un chef-d’œuvre', r: 30 },
+  { id: 'evo2', name: 'Double signature', desc: '2 chefs-d’œuvre dans la même partie', r: 60 },
+  { id: 'serie', name: 'Haute précision', desc: '120 mécanismes à la suite', r: 25 },
+  { id: 'serie2', name: 'Hors catégorie', desc: '350 mécanismes à la suite', r: 60 },
+  { id: 'ecrase', name: 'Pas un pour rattraper l’autre', desc: 'Écrase 40 ennemis minuscules dans une partie', r: 25 },
+  { id: 'pile', name: 'Électricien', desc: 'Fais exploser 10 piles dans une partie', r: 20 },
+  { id: 'intact', name: 'Sans une rayure', desc: 'Passe une heure entière sans être touché (dès la IV)', r: 30 },
+  { id: 'cadeaux', name: 'Les trois du poignet', desc: "Porte l'Émeraude, l'Étoilée et la Vibrante ensemble", r: 40 },
+  { id: 'combos', name: 'Tout s’emboîte', desc: 'Découvre tous les combos', r: 80 },
+];
 
 // ---------------------------------------------------------------- ATELIER (progression permanente)
 export const FORGE = [

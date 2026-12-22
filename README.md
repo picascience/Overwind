@@ -8,9 +8,13 @@ Jeu d'action 3D dans le navigateur, sur PC et téléphone. **Tes armes sont des 
 
 L'arène est un cadran géant. Tu tiens douze heures de 40 secondes, avec un boss à III, VI, IX et XII. Tu portes jusqu'à quatre montres : celle que tu choisis, et les autres qui tournent autour de toi en tirant toutes seules.
 
-![Le Tourbillon, la Solaire et l'Émeraude en action](docs/jeu-1.jpg)
+![La Vibrante sonne](docs/jeu-1.jpg)
 
-## Les 12 montres
+![L’Émeraude, l’Étoilée et la Vibrante](docs/montres.jpg)
+
+## Les 14 montres
+
+L’Émeraude, l’Étoilée et la Vibrante sont modelées d’après de vraies montres. Elles affichent l’heure et la date réelles, et l’Étoilée la phase de la lune du jour.
 
 | Montre | Effet | Pouvoir |
 |---|---|---|
@@ -19,6 +23,8 @@ L'arène est un cadran géant. Tu tiens douze heures de 40 secondes, avec un bos
 | **La Détonante** | La charge pénètre l'ennemi, bipe et explose dedans | Piège les 10 ennemis les plus proches |
 | **La Détective** | Le couvercle s'ouvre, l'aiguille endort | Verrouille 8 cibles d'un coup |
 | **La Rétrograde** | Fait reculer | Les ennemis refont leur trajet à l'envers, leurs tirs aussi |
+| **L'Étoilée** | Sème des étoiles reliées par des fils de lumière | 16 étoiles tombent sur les ennemis |
+| **La Vibrante** | Sonne : des anneaux secouent tout le monde | Trois sonneries géantes qui étourdissent |
 | **La Jouvence** | Rapetisse | Rapetisse tout autour de toi |
 | **La Patine** | Fait vieillir et rouiller | Un siècle passe d'un coup |
 | **La Médaillée** | Déploie des tourelles | 5 tourelles en cercle |
@@ -27,10 +33,12 @@ L'arène est un cadran géant. Tu tiens douze heures de 40 secondes, avec un bos
 | **L'Agent** | Scanne | Un hologramme sert de leurre, puis explose |
 | **La Métamorphe** | Te transforme | Boule d'acier, bobine d'éclairs ou comète |
 
-Chaque montre a 5 niveaux. Les effets se combinent : 8 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
+Chaque montre a 5 niveaux. Avec la bonne pièce, une montre de niveau 5 devient un **chef-d’œuvre**. Les effets se combinent : 11 combos à découvrir. Quand la tension est pleine, **OVERWIND** fige tout, les dégâts s'accumulent et éclatent d'un coup.
 
-![La Métamorphe en bobine d'éclairs](docs/jeu-2.jpg)
-![Le dernier boss, à minuit](docs/jeu-3.jpg)
+Chaque heure apporte une surprise : nuit phosphorescente, heure dorée, petites ou grosses pièces, huile renversée, heure de pointe, livraison de piles. Des bonus apparaissent au sol, dont un qui te rend géant. 14 poinçons (défis) rapportent des rubis.
+
+![La couronne géante](docs/jeu-2.jpg)
+![La nuit phosphorescente](docs/jeu-3.jpg)
 
 ## Commandes
 
